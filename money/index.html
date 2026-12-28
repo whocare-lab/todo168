@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>2027《羊眉吐氣》股票戰情室</title>
+<meta property="og:title" content="2027《羊眉吐氣》股票戰情室"><meta property="og:description" content="輸入台灣上市櫃股票，用白話看懂短期條件與財報。僅供研究，不是投資建議。">
+</head>
+<body style="font:17px/1.6 system-ui,sans-serif;padding:24px">
+<p id="msg">讀取中…</p>
+<script>
+// 入口檔：放在 todo168 專案的 money/index.html（主要網址）與 investment/index.html（舊網址）。內容每次都從 investment 專案載入，所以這個檔案不必再更新。
+window.WR_BASE='https://whocare-lab.github.io/investment/';
+fetch(window.WR_BASE+'index.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{document.open();document.write(t);document.close()})
+.catch(()=>{document.getElementById('msg').innerHTML='暫時讀不到，請稍後重新整理，或改開 <a href="'+window.WR_BASE+'">備用網址</a>。'});
+</script>
+</body>
+</html>
