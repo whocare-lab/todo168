@@ -69,8 +69,6 @@ export class World{
    else if(m.o.startsWith('door')){const k=m.o;if(!this.doors[k]){const q=this.doors[k]=new T.Group();q.position.set(...m.t);this.zone.street.add(q)}this.doors[k].add(me)}
    else this.zone[z].add(me)}
   this.tb=new T.Group();this.tb.position.copy(V(...L.tb0));for(const k in this.pieces)this.tb.add(this.pieces[k]);this.zone.hall.add(this.tb);
-  // 最後一面屏風：展覽的結語（不是作品，不能點）
-  {const a={x:20.8385,y:15.3763,nx:-.56492,ny:-.82514,z:1.72,w:2.2,h:1.4667,off:.05},n=V(a.nx,a.ny),tx=this.img('art/closing.webp',1,false);tx.flipY=true;const me=new T.Mesh(new T.PlaneGeometry(a.w,a.h),new T.MeshBasicMaterial({map:tx}));me.position.copy(V(a.x,a.y,a.z)).addScaledVector(n,a.off+.012);me.rotation.y=Math.atan2(n.x,n.z);this.zone.lantern.add(me)}
   // 作品
   let i=0;
   for(const c of Z)for(const t of c.works){const a=L.arts.find(q=>q.id==t.id),n=V(a.nx,a.ny);const tex=this.img(`art/${t.id}.webp`,1,false);tex.flipY=true;
