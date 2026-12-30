@@ -44,12 +44,16 @@ const nav=(d)=>{const id=sib(d);st.last=id;if(W?.dead)show(id);else goArt(id)};
 const book=new Book(ALL,RM,{open(){stopTour();stopVid();snd.paw()},turn(){snd.paw()},close(id,from){snd.paw();if(id!=from){st.last=id;if(W?.dead)show(id);else goArt(id)}else if(!W?.dead&&st.focus==id)play(id)}});
 $('#open').onclick=()=>book.open($('#open').dataset.id);
 $('#pv').onclick=()=>{stopTour();nav(-1)};$('#nx').onclick=()=>{stopTour();nav(1)};$('#cx').onclick=()=>{stopTour();st.last=st.focus;leave();hideCard();cv.focus()};
+/* 欣賞作品時的三條路：回到展場自己走、讓貓帶著一件件看、打開地圖換地方 */
+$('#wb').onclick=()=>{$('#cx').click();if(!W?.dead)hint(tip())};
+$('#wt').onclick=()=>{if(st.tour)stopTour();else $('#bt').click()};
+$('#wm').onclick=()=>{stopTour();$('#bm').click()};
 /* ---------- 走近時，畫會動 ---------- */
 let vid=null;function stopVid(){if(!vid)return;const{a,v,t}=vid;vid=null;v.pause();a.mesh.material.map=a.tex;v.removeAttribute('src');v.load();t.dispose()}
 function play(id){stopVid();const a=W.arts[id],t=ALL.find(q=>q.id==id);if(!t.vid||RM)return;const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'auto',src:`vid/${id}.mp4`});v.setAttribute('playsinline','');const x=new T.VideoTexture(v);x.colorSpace=T.SRGBColorSpace;const me=vid={a,v,t:x};v.addEventListener('playing',()=>{if(vid==me)setTimeout(()=>{if(vid==me)a.mesh.material.map=x},60)},{once:true});v.play().catch(()=>{})}
 /* ---------- 導覽 ---------- */
-function stopTour(){if(!st.tour)return;st.tour=false;$('#bt').setAttribute('aria-pressed','false')}
-$('#bt').onclick=()=>{if(st.tour)return stopTour();begin();st.tour=true;$('#bt').setAttribute('aria-pressed','true');hint('跟著貓走，碰一下畫面就停');nav(st.last||st.focus?1:1)};
+function stopTour(){if(!st.tour)return;st.tour=false;$('#bt').setAttribute('aria-pressed','false');$('#wt').textContent='自動漫遊'}
+$('#bt').onclick=()=>{if(st.tour)return stopTour();begin();st.tour=true;$('#bt').setAttribute('aria-pressed','true');$('#wt').textContent='停止漫遊';hint('跟著貓走，碰一下畫面就停');nav(st.last||st.focus?1:1)};
 function callCat(src='btn'){
  const now=performance.now();if(now-st.lastCall<700)return false;st.lastCall=now;
  snd.start();
@@ -146,6 +150,6 @@ function loop(now){requestAnimationFrame(loop);if(document.hidden||W.dead||book.
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>W&&!W.dead&&ready&&W.resize(),120)});
 function dead(msg){W=W||{};W.dead=true;$('#ld').textContent=msg;$('#enter').hidden=$('#stroll').hidden=true;$('#fade').style.opacity=0;document.body.style.background='#0a0f1c url(tex/poster.jpg) center 20%/cover'}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead('手機暫時沒有足夠的記憶體顯示 3D。重新整理可以再試一次，作品目錄也能看。');const i=$('#intro');i.hidden=false;i.style.opacity=1;i.style.pointerEvents='';$('#hud').hidden=true;hideCard();$('#hud').hidden=true});
-(async()=>{try{W=new World(cv,p=>{$('#ld').textContent=`山城點燈中 ${Math.round(p*92)}%`})}catch(e){console.error(e);return dead('這台裝置無法顯示 3D，四十件作品都收在目錄裡。')}
+(async()=>{try{W=new World(cv,p=>{$('#ld').textContent=`山城點燈中 ${Math.round(p*92)}%`})}catch(e){console.error(e);return dead('這台裝置無法顯示 3D，三十九件作品都收在目錄裡。')}
  try{await W.load();W.cur='street';update(.016,0);W.cam.updateMatrixWorld();await W.probes(()=>new Promise(r=>setTimeout(r)));}catch(e){console.error(e);return dead('畫廊沒有載入完成。檢查網路後重新整理，或先看作品目錄。')}
  {let id;try{id=localStorage.getItem('cat')}catch{}if(id=='ink')W.setCat(id)}ready=true;window.__g={W,st,snd,goArt,goZone,begin,update,go,callCat};$('#ld').hidden=true;$('#enter').disabled=$('#stroll').disabled=false;$('#fade').style.opacity=0;last=performance.now();const h=location.hash.slice(1);requestAnimationFrame(loop);if(W.arts[h]){begin();st.x=0;st.y=2;goArt(h)}else if(ZM[h]&&h!='street'){begin();goZone(h)}})();
