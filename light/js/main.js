@@ -5,8 +5,8 @@ import {walkable,nearest,path} from './nav.js';
 import {Sound} from './sound.js';
 const $=s=>document.querySelector(s),cv=$('#c'),snd=new Sound,ZM=Object.fromEntries(Z.map(z=>[z.id,z])),ALL=Z.flatMap(c=>c.works.map(t=>({...t,cat:c})));
 const EYE=1.6,RM=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=T.MathUtils.clamp,damp=T.MathUtils.damp;
-const st={x:2.3,y:-7.6,yaw:.2,pitch:.13,vx:0,vy:0,route:null,look:null,focus:null,fov:0,ox:0,oy:0,mode:'intro',tour:false,open:0,step:0,free:true,auto:true};
-let W,ready=false;
+const st={x:2.3,y:-7.6,yaw:.2,pitch:.13,vx:0,vy:0,route:null,look:null,focus:null,fov:0,ox:0,oy:0,mode:'intro',tour:false,open:0,step:0,free:true,auto:true,lastCall:0,catCallT:0,nextIdleMeow:performance.now()+25000+Math.random()*30000};
+let W,ready=false,farT=0;
 const base=()=>innerWidth<innerHeight?74:62;
 /* ---------- 清單 ---------- */
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
@@ -22,12 +22,12 @@ function plan(){const s=$('#plan'),N='http://www.w3.org/2000/svg',g=(t,a,p=s)=>{
  for(const a of L.arts)g('circle',{cx:a.x,cy:-a.y,r:.42,fill:'#ffd98f'});
  const d=g('g',{transform:`translate(${st.x} ${-st.y}) rotate(${-st.yaw*180/Math.PI})`});g('g',{fill:'#ff8f7a',stroke:'#fff','stroke-width':.14},d);const p=d.firstChild;g('ellipse',{cx:0,cy:.5,rx:1.15,ry:.95},p);for(const[x,y]of[[-1.25,-.55],[-.45,-1.25],[.45,-1.25],[1.25,-.55]])g('ellipse',{cx:x,cy:y,rx:.42,ry:.58},p)}
 /* ---------- 移動 ---------- */
-function go(x,y,look,done){const p=path([st.x,st.y],[x,y]);if(!p)return false;st.route=p;st.look=look;st.done=done;st.auto=true;return true}
+function go(x,y,look,done){clearTimeout(farT);farT=0;st.warp=0;const p=path([st.x,st.y],[x,y]);if(!p)return false;st.route=p;st.look=look;st.done=done;st.auto=true;return true}
 const yawTo=(x,y)=>Math.atan2(-(x-st.x),(y-st.y));       // 平面圖方向 -> yaw（0 = 面向屋內）
 const ENT={street:[2.3,-7.2,0,2.6],hall:[0,2.2,0,9],mine:[0,16.6,-2.4,20.4],vein:[-9.4,23.4,-15,25],sea:[-24.4,33.2,-31,39],arcade:[-13.2,42,0,42],gorge:[12.8,41.8,18.6,37.4],lantern:[17.5,17.2,17.5,9]};
 // 太遠就讓畫面暗一下，直接走到附近
-function far(x,y,look,done){const p=path([st.x,st.y],[x,y]);if(!p)return false;let q=[st.x,st.y],l=0;for(const a of p){l+=Math.hypot(a[0]-q[0],a[1]-q[1]);q=a}
- if(l<30)return go(x,y,look,done);st.route=null;st.warp=1;const f=$('#fade');f.style.transition='opacity .55s';f.style.opacity=1;setTimeout(()=>{let need=6.5;const r=[[st.x,st.y],...p];let i=r.length-1,b=r[i];while(i>0){const a=r[i-1],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>=need){b=[b[0]+(a[0]-b[0])*need/d,b[1]+(a[1]-b[1])*need/d];break}need-=d;b=a;i--}
+function far(x,y,look,done){clearTimeout(farT);farT=0;const p=path([st.x,st.y],[x,y]);if(!p)return false;let q=[st.x,st.y],l=0;for(const a of p){l+=Math.hypot(a[0]-q[0],a[1]-q[1]);q=a}
+ if(l<30)return go(x,y,look,done);st.route=null;st.warp=1;const f=$('#fade');f.style.transition='opacity .55s';f.style.opacity=1;farT=setTimeout(()=>{farT=0;let need=6.5;const r=[[st.x,st.y],...p];let i=r.length-1,b=r[i];while(i>0){const a=r[i-1],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>=need){b=[b[0]+(a[0]-b[0])*need/d,b[1]+(a[1]-b[1])*need/d];break}need-=d;b=a;i--}
   const s0=nearest(...b);st.x=s0[0];st.y=s0[1];st.vx=st.vy=0;st.yaw=yawTo(x,y);st.pitch=0;st.warp=0;if(st.want||!done)go(x,y,look,done);f.style.transition='opacity 1s';f.style.opacity=0},620);return true}
 function goZone(k){leave();const[a,b,c,d]=ENT[k];far(a,b,[c,d])}
 function goArt(id){const a=W.arts[id];snd.paw();hideCard();st.focus=null;const port=innerWidth<innerHeight,h=2*Math.atan(Math.tan(base()*Math.PI/360)*(port?innerWidth/innerHeight:(innerWidth-cardW())/innerHeight));let d=clamp(a.w/2/Math.tan(h/2)/.9,1.7,3.0);if(port&&a.h>a.w)d=3.5;if(!port)d=Math.max(d,a.h/2/Math.tan(base()*Math.PI/360)/.72);
@@ -47,7 +47,23 @@ function play(id){stopVid();const a=W.arts[id],t=ALL.find(q=>q.id==id);if(!t.vid
 /* ---------- 導覽 ---------- */
 function stopTour(){if(!st.tour)return;st.tour=false;$('#bt').setAttribute('aria-pressed','false')}
 $('#bt').onclick=()=>{if(st.tour)return stopTour();begin();st.tour=true;$('#bt').setAttribute('aria-pressed','true');hint('跟著貓走，碰一下畫面就停');nav(st.last||st.focus?1:1)};
-$('#bs').onclick=()=>{$('#bs span').textContent=snd.next()};$('#bc').onclick=()=>{snd.start();snd.meow();st.pet=1.1;const c=W?.cat?.userData;if(c&&st.mode=='walk'&&!st.route){st.look=[c.x,c.y];st.auto=true;st.lookT=1.2}};
+function callCat(src='btn'){
+ const now=performance.now();if(now-st.lastCall<700)return false;st.lastCall=now;
+ snd.start();
+ const ok=snd.meow({soft:false,onPlay:(dur,kind)=>W?.catMeow?.(dur,kind,1)});
+ if(!ok)W?.catMeow?.(.44,0,.85);
+ st.pet=Math.max(st.pet||0,1.0);
+ const c=W?.cat?.userData;
+ if(c&&st.mode=='walk'&&!st.route&&!st.focus){
+  st.look=[c.x,c.y];st.auto=true;st.lookT=1.1;
+  if(src==='btn'){
+   const f=nearest(st.x-Math.sin(st.yaw)*2.1,st.y+Math.cos(st.yaw)*2.1,1.8);
+   if(f){st.cat=f;st.catCallT=4.0}
+  }
+ }
+ return true;
+}
+$('#bs').onclick=()=>{$('#bs span').textContent=snd.next()};$('#bc').onclick=()=>callCat('btn');
 $('#bm').onclick=()=>sheet('map');$('#bl').onclick=()=>sheet('lst');$('#aslist').onclick=()=>sheet('lst');
 let ht;function hint(t,ms=5200){const h=$('#hint');h.textContent=t;h.hidden=false;h.style.opacity=1;clearTimeout(ht);ht=setTimeout(()=>{h.style.opacity=0;ht=setTimeout(()=>h.hidden=true,700)},ms)}
 function begin(){if(st.mode=='walk')return;st.mode='walk';const i=$('#intro');i.style.opacity=0;i.style.pointerEvents='none';setTimeout(()=>i.hidden=true,600);$('#hud').hidden=false;$('#joy').hidden=!!st.focus;snd.start();cv.focus({preventScroll:true})}
@@ -65,8 +81,10 @@ const up=e=>{if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;if(!d.
 const joy=$('#joy'),jk=joy.firstElementChild,J={x:0,y:0};joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);J.on=1;jm(e);stopTour()});joy.addEventListener('pointermove',e=>J.on&&jm(e));const jm=e=>{const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-52)/40,y=(e.clientY-r.top-52)/40;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}J.x=x;J.y=y;jk.style.transform=`translate(${x*34}px,${y*34}px)`};for(const n of['pointerup','pointercancel'])joy.addEventListener(n,()=>{J.on=J.x=J.y=0;jk.style.transform=''});
 const rc=new T.Raycaster;
 function tap(x,y){const c=W.cam;rc.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),c);rc.camera=c;const hs=[];
+ if(W.cat?.visible&&W.catHitbox&&W.cat.userData.fade>.4)hs.push(W.catHitbox);
  for(const z of ZONES)if(W.zone[z].visible)W.zone[z].traverse(o=>{if(o.isMesh&&!o.userData.glass&&o.geometry&&!o.material.isShaderMaterial)hs.push(o)});
  const h=rc.intersectObjects(hs,false).find(q=>q.distance>.1);if(!h)return;const u=h.object.userData;
+ if(u.cat){callCat('tap');return}
  if(u.art)return u.art==st.focus?0:(st.last=u.art,goArt(u.art));
  const p=nearest(h.point.x,-h.point.z,2.5);if(p){leave();go(p[0],p[1]);W.mark.position.set(p[0],.012,-p[1]);W.mark.material.opacity=1}}
 /* ---------- 斗栱：靠近時一層層散開 ---------- */
@@ -76,10 +94,23 @@ function toolbox(dt,t){const near=st.y>.4&&st.y<14&&Math.abs(st.x)<6.4;const wan
  W.tb.rotation.y=RM?0:t*.10}
 /* ---------- 帶路的貓 ---------- */
 function cat(dt){if(!W.catTo)return;const c=W.cat.userData;let tx,ty;
- if(st.route){let need=3.6,q=[st.x,st.y];tx=q[0];ty=q[1];for(const p of st.route){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>=need){tx=q[0]+(p[0]-q[0])*need/d;ty=q[1]+(p[1]-q[1])*need/d;need=0;break}need-=d;tx=p[0];ty=p[1];q=p}if(st.want&&need>0){const a=W.arts[st.want];tx+=-a.ny*1.25;ty+=a.nx*1.25;const n=nearest(tx,ty,1.5);if(n)[tx,ty]=n}st.cat=[tx,ty]}
+ if(st.route){st.catCallT=0;let need=3.6,q=[st.x,st.y];tx=q[0];ty=q[1];for(const p of st.route){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>=need){tx=q[0]+(p[0]-q[0])*need/d;ty=q[1]+(p[1]-q[1])*need/d;need=0;break}need-=d;tx=p[0];ty=p[1];q=p}if(st.want&&need>0){const a=W.arts[st.want];tx+=-a.ny*1.25;ty+=a.nx*1.25;const n=nearest(tx,ty,1.5);if(n)[tx,ty]=n}st.cat=[tx,ty]}
  else if(st.mode=='intro'){tx=.15;ty=-1.75}
+ else if(st.catCallT>0){st.catCallT=Math.max(0,st.catCallT-dt);[tx,ty]=st.cat||[st.x,st.y]}
  else{const d=Math.hypot(c.x-st.x,c.y-st.y);if(!st.cat||d>5.4||d<1.2){const s=st.yaw+(st.focus?0:.42),n=nearest(st.x-Math.sin(s)*3.5,st.y+Math.cos(s)*3.5,1.5);st.cat=n||[st.x,st.y]}[tx,ty]=st.cat}
- W.catTo(tx,ty,dt);st.pet=Math.max(0,(st.pet||0)-dt);if(st.pet)W.cat.position.y+=Math.abs(Math.sin(st.pet*8))*.22*Math.min(1,st.pet*2);W.cat.material.uniforms.k.value=1+st.pet}
+ W.catTo(tx,ty,dt,[st.x,st.y]);
+ st.pet=Math.max(0,(st.pet||0)-dt);
+ if(st.pet&&!RM)W.cat.position.y+=Math.sin(st.pet*Math.PI)*.14*Math.min(1,st.pet*2);
+ W.catSetGlow?.(1+st.pet*.45);
+ // 平常每 25–55 秒偶爾輕叫一聲（靜音或頁面隱藏時絕不出聲）
+ const now=performance.now();
+ if(st.mode=='walk'&&!document.hidden&&now>=st.nextIdleMeow){
+  st.nextIdleMeow=now+25000+Math.random()*30000;
+  if(snd.mode!=2&&snd.c&&snd.c.state==='running'&&c.fade>.8&&c.mouthT<=0){
+   snd.meow({soft:true,onPlay:(dur,kind)=>W.catMeow?.(dur,kind,.72)});
+  }
+ }
+}
 /* ---------- 迴圈 ---------- */
 const lerpA=(a,b,k)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return a+d*k};
 let last=0,fps=60,slow=0,bob=0,T0=0;
@@ -111,4 +142,4 @@ function dead(msg){W=W||{};W.dead=true;$('#ld').textContent=msg;$('#enter').hidd
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead('手機暫時沒有足夠的記憶體顯示 3D。重新整理可以再試一次，作品目錄也能看。');const i=$('#intro');i.hidden=false;i.style.opacity=1;i.style.pointerEvents='';$('#hud').hidden=true;hideCard();$('#hud').hidden=true});
 (async()=>{try{W=new World(cv,p=>{$('#ld').textContent=`山城點燈中 ${Math.round(p*92)}%`})}catch(e){console.error(e);return dead('這台裝置無法顯示 3D，四十件作品都收在目錄裡。')}
  try{await W.load();W.cur='street';update(.016,0);W.cam.updateMatrixWorld();await W.probes(()=>new Promise(r=>setTimeout(r)));}catch(e){console.error(e);return dead('畫廊沒有載入完成。檢查網路後重新整理，或先看作品目錄。')}
- ready=true;window.__g={W,st,goArt,goZone,begin,update,go};$('#ld').hidden=true;$('#enter').disabled=$('#stroll').disabled=false;$('#fade').style.opacity=0;last=performance.now();const h=location.hash.slice(1);requestAnimationFrame(loop);if(W.arts[h]){begin();st.x=0;st.y=2;goArt(h)}else if(ZM[h]&&h!='street'){begin();goZone(h)}})();
+ ready=true;window.__g={W,st,snd,goArt,goZone,begin,update,go,callCat,setCatStyle:s=>W.setCatStyle?.(s)};$('#ld').hidden=true;$('#enter').disabled=$('#stroll').disabled=false;$('#fade').style.opacity=0;last=performance.now();const h=location.hash.slice(1);requestAnimationFrame(loop);if(W.arts[h]){begin();st.x=0;st.y=2;goArt(h)}else if(ZM[h]&&h!='street'){begin();goZone(h)}})();
