@@ -17,7 +17,7 @@ export function creatures(W,mobile){
   for(let i=0;i<1300*q;i++){const s=Math.random()<.5?-1:1,u=Math.random(),v=R(1,-1);p.push(-9+u*7+v*(1-u*.7)*2.2,-2.6-u*3.4,s*(4.2+u*8.5));a.push(.32,.6,Math.random(),Math.random()+u*.2)}
   const w=points(p,a,'float u=aS.x;float wv=sin(t*.55-u*3.4)*(.4+u*u*5.2);p.y+=wv;p.y+=(abs(p.z)>4.?sin(t*.8)*(abs(p.z)-4.)*.22*(1.-step(1.,u)):0.);float gr=aS.y>.5?.55+.45*sin(position.z*7.):1.;float sp=pow(.5+.5*sin(t*(.6+aS.z*1.8)+aS.z*40.),3.);c=mix(vec3(.16,.42,.75),vec3(.75,.92,1.),aS.z*aS.z)*(aS.y>.5?1.15*gr:.75);a=(.34+.95*sp)*k;',.20);w.name='whale';w.scale.setScalar(wi?.62:1.25);W.skyG.add(w);hid.push(w);
   upd.push((dt,t)=>{const a=t*.021-1.72+wi*3.0,rx=115,ry=125;const x=-62+Math.cos(a)*rx,y=-52+Math.sin(a)*ry;w.position.copy(V(x,y,(wi?30:44)+Math.sin(t*.09+wi)*7));const dx=-Math.sin(a)*rx,dy=Math.cos(a)*ry;w.rotation.set(0,Math.atan2(-(-dy),dx)+Math.PI,Math.sin(t*.13)*.06);w.material.uniforms.h.value=H()*2.6})}
- /* 光之貓：外型與神態在 cat.js；這裡管帶路、避牆與腳印（?cat=legacy 可對照舊版） */
+ /* 光之貓：外型與神態在 cat.js；這裡管帶路、避牆與腳印 */
  {const catRoot=new T.Group();catRoot.name='cat';catRoot.scale.setScalar(1.9);
   const startP=nearest(1.2,-5.2,2.5)||[1.2,-5.2];
   const state={x:startP[0],y:startP[1],h:0,d:0,w:0,s:0,sd:1,route:null,goal:null,repathT:0,fade:1,warp:null,mouthT:0,glow:1};
@@ -43,7 +43,7 @@ export function creatures(W,mobile){
     p.y+=sin(s*18.)*.006*w;p+=vec3(sin(t*2.+aS.z*50.),cos(t*1.7+aS.z*70.),sin(t*2.3+aS.z*30.))*.0035;bool eye=lg<-8.;c=eye?vec3(.35,1.5,1.1):mix(vec3(1.,.50,.12),vec3(1.,.86,.52),aS.z);a=(eye?1.6:.50+.5*pow(.5+.5*sin(t*(1.+aS.z*3.)+aS.z*60.),2.))*k;`,.0165);
    legacyCat.visible=false;catRoot.add(legacyCat);return legacyCat;
   };
-  let catStyle=(typeof location!=='undefined'&&new URLSearchParams(location.search).get('cat')==='legacy')?'legacy':'new';
+  let catStyle='new';
   W.setCatStyle=style=>{catStyle=style==='legacy'?'legacy':'new';if(catStyle==='legacy')ensureLegacy();newCat.visible=catStyle!=='legacy';if(legacyCat)legacyCat.visible=catStyle==='legacy';return catStyle};
   if(catStyle==='legacy')W.setCatStyle('legacy');
   W.scene.add(catRoot);W.cat=catRoot;hid.push(catRoot);

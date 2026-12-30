@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {unzlibSync} from '../lib/fflate.module.js';
 import {L,MODEL,LM,ZONES as Z} from './data.js';
-import {creatures} from './life.js';
+import {creatures} from './life.js';import * as SIGN from './sign.js';
 export const V=(x,y,z=0)=>new T.Vector3(x,z,-y);            // 平面圖座標 -> three 座標
 export const ZONES=Z.map(z=>z.id);
 // 每一區看得到哪些鄰區（洞穴彎曲，視線自然被擋住）
@@ -46,6 +46,8 @@ export class World{
     if(d.floor)this.floorMat(M,m);else(this.envMats[z]??=[]).push(M);
     if(m.startsWith('leaf')||m=='paperw')M.side=T.DoubleSide}
    return mats[k]=M};
+  {let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(SIGN.P.map(v=>v/1000),3));g.setIndex(SIGN.I);g=g.toNonIndexed();g.computeVertexNormals();
+   const M=new T.MeshStandardMaterial({color:'#ffd58c',roughness:.38,metalness:.2,emissive:'#e8a94e',emissiveIntensity:.5});(this.envMats.street??=[]).push(M);const me=new T.Mesh(g,M);me.name='door_sign';this.zone.street.add(me)}
   this.clones=[];
   const D=await bin;const rd=(p,n,s)=>{const o=s==1?new Uint8Array(n):s==2?new Uint16Array(n):new Uint32Array(n),b=new Uint8Array(o.buffer);for(let k=0;k<s;k++)for(let i=0;i<n;i++)b[i*s+k]=D[p+k*n+i];return o};
   const un=(a,sg)=>{const o=sg?new Int8Array(a.length):a;let v=0;for(let i=0;i<a.length;i++){v+=a[i];o[i]=v}return o};
@@ -63,7 +65,7 @@ export class World{
    const me=new T.Mesh(g,mat(m.m,tb?'tb':m.o,tb?'tb':z));me.matrixAutoUpdate=false;
    if(L.materials[m.m].floor){this.floors.push(me);me.userData.floor=1}
    if(tb){const k=m.o.slice(3);if(!this.pieces[k]){this.pieces[k]=new T.Group();this.pieces[k].name=k}this.pieces[k].add(me)}
-   else if(m.o=='door_sign')this.zone.street.add(me);
+   else if(m.o=='door_sign'){g.dispose()}
    else if(m.o.startsWith('door')){const k=m.o;if(!this.doors[k]){const q=this.doors[k]=new T.Group();q.position.set(...m.t);this.zone.street.add(q)}this.doors[k].add(me)}
    else this.zone[z].add(me)}
   this.tb=new T.Group();this.tb.position.copy(V(...L.tb0));for(const k in this.pieces)this.tb.add(this.pieces[k]);this.zone.hall.add(this.tb);
