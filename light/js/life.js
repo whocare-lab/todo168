@@ -16,167 +16,199 @@ export function creatures(W,mobile){
   for(let i=0;i<1300*q;i++){const s=Math.random()<.5?-1:1,u=Math.random(),v=R(1,-1);p.push(-9+u*7+v*(1-u*.7)*2.2,-2.6-u*3.4,s*(4.2+u*8.5));a.push(.32,.6,Math.random(),Math.random()+u*.2)}
   const w=points(p,a,'float u=aS.x;float wv=sin(t*.55-u*3.4)*(.4+u*u*5.2);p.y+=wv;p.y+=(abs(p.z)>4.?sin(t*.8)*(abs(p.z)-4.)*.22*(1.-step(1.,u)):0.);float gr=aS.y>.5?.55+.45*sin(position.z*7.):1.;float sp=pow(.5+.5*sin(t*(.6+aS.z*1.8)+aS.z*40.),3.);c=mix(vec3(.16,.42,.75),vec3(.75,.92,1.),aS.z*aS.z)*(aS.y>.5?1.15*gr:.75);a=(.34+.95*sp)*k;',.20);w.name='whale';w.scale.setScalar(wi?.62:1.25);W.skyG.add(w);hid.push(w);
   upd.push((dt,t)=>{const a=t*.021-1.72+wi*3.0,rx=115,ry=125;const x=-62+Math.cos(a)*rx,y=-52+Math.sin(a)*ry;w.position.copy(V(x,y,(wi?30:44)+Math.sin(t*.09+wi)*7));const dx=-Math.sin(a)*rx,dy=Math.cos(a)*ry;w.rotation.set(0,Math.atan2(-(-dy),dx)+Math.PI,Math.sin(t*.13)*.06);w.material.uniforms.h.value=H()*2.6})}
- /* 光之貓（新版：隱形骨架＋順毛流金色／琥珀光點；保留 ?cat=legacy 對照） */
+ /* 導覽黑貓（日式動漫繪本風：參考使用者黑貓設計，絲絨黑毛＋暖金邊緣光＋大琥珀星眼＋同步張嘴；保留 ?cat=legacy 對照） */
  {const catRoot=new T.Group();catRoot.name='cat';catRoot.scale.setScalar(1.85);
   const rig=new T.Group();catRoot.add(rig);
   const startP=nearest(1.2,-5.2,2.5)||[1.2,-5.2];
   const state={x:startP[0],y:startP[1],h:0,d:0,w:0,s:0,sd:1,route:null,goal:null,repathT:0,fade:1,warp:null,idleT:0,sit:0,blink:0,nextBlink:3.2,happy:0,mouth:0,mouthT:0,mouthDur:0,mouthAmp:1,glow:1,rm:RM};
   catRoot.userData=state;
-  const maxPx=mobile?8.8:10.5;
-  const furUniforms={t:{value:0},h:{value:800},k:{value:1},fade:{value:1},rm:{value:RM?1:0}};
-  const eyeUniforms={t:{value:0},h:{value:800},k:{value:1},fade:{value:1},blink:{value:0},happy:{value:0}};
+
+  // 日式動漫絲絨黑毛材質（注意：world.js 後處理會做線性→sRGB 轉換，線性深黑為 0.005~0.018，搭配暖金邊緣光）
+  const furU={uFade:{value:1},uGlow:{value:1},uTime:{value:0}};
   const furMat=new T.ShaderMaterial({
-   transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:furUniforms,
-   vertexShader:`attribute vec4 aS;uniform float t,h,k,fade,rm;varying vec3 c;varying float a;
-    void main(){vec3 p=position;
-     float flow=sin(t*2.2-aS.x*6.5+aS.z*12.)*.0018*(1.-rm*.8);
-     p.y+=flow+(1.-fade)*(.06+aS.z*.12);
-     p.xz+=vec2(sin(aS.z*43.),cos(aS.z*61.))*(1.-fade)*.07;
-     vec4 v=modelViewMatrix*vec4(p,1.);
-     float dist=max(.35,-v.z);
-     gl_PointSize=clamp(h*.0076*(.60+.48*aS.w)/dist,1.25,${maxPx.toFixed(1)});
-     vec3 amber=vec3(1.,.46,.08),gold=vec3(1.,.76,.24),cream=vec3(1.,.94,.68);
-     c=aS.y<.5?mix(amber,gold,aS.y*2.):mix(gold,cream,(aS.y-.5)*2.);
-     float tw=.78+.22*sin(t*(1.4+aS.z*2.2)+aS.z*50.)*(1.-rm*.7);
-     a=(.38+.30*aS.w)*tw*k*fade;
-     gl_Position=projectionMatrix*v;}`,
-   fragmentShader:`varying vec3 c;varying float a;
-    void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;
-     float core=exp(-d*d*20.);float halo=pow(max(0.,1.-d*2.),2.6)*.38;
-     gl_FragColor=vec4(c*a*(core+halo),1.);}`
+   transparent:true,depthWrite:true,uniforms:furU,
+   vertexShader:`varying vec3 vN,vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform float uFade,uGlow,uTime;varying vec3 vN,vV;
+    void main(){vec3 N=normalize(vN),V=normalize(vV);
+     vec3 L=normalize(vec3(.45,.85,.35));
+     float ndl=dot(N,L)*.5+.5;
+     float toon=smoothstep(.35,.72,ndl);
+     vec3 darkFur=vec3(.0045,.0042,.0072),litFur=vec3(.017,.015,.024);
+     vec3 col=mix(darkFur,litFur,toon);
+     // 暖金琥珀細緻邊緣光（Fresnel Rim Light），保留純黑絨毛同時在暗景中輪廓立體
+     float rim=pow(1.-max(dot(N,V),0.),2.85);
+     float topRim=smoothstep(-.15,.9,N.y)*.45+.55;
+     vec3 rimCol=mix(vec3(.95,.46,.10),vec3(1.,.82,.38),rim);
+     col+=rimCol*rim*topRim*(.46*uGlow);
+     gl_FragColor=vec4(col,uFade);}`
   });
-  const eyeMat=new T.ShaderMaterial({
-   transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:eyeUniforms,
-   vertexShader:`attribute vec4 aS;uniform float t,h,k,fade,blink,happy;varying vec3 c;varying float a;
-    void main(){vec3 p=position;
-     // aS.x: 眼內相對 y（>0 上眼瞼，<0 下眼瞼）, aS.y: 水平弧度 (-1..1), aS.z: 側邊符號
-     float close=clamp(max(blink,happy*.82),0.,1.);
-     float arch=cos(aS.y*1.45)*.008;
-     p.y=mix(p.y,aS.w+arch*close,close);
-     vec4 v=modelViewMatrix*vec4(p,1.);
-     float dist=max(.35,-v.z);
-     gl_PointSize=clamp(h*.0062/dist,1.2,${(maxPx*.82).toFixed(1)});
-     c=mix(vec3(1.,.80,.38),vec3(1.,.96,.80),.62+.28*happy);
-     a=(.72+.16*sin(t*1.6+aS.y*4.))*min(1.2,k)*fade;
-     gl_Position=projectionMatrix*v;}`,
-   fragmentShader:`varying vec3 c;varying float a;
-    void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;
-     float core=exp(-d*d*24.);float halo=pow(max(0.,1.-d*2.),2.8)*.28;
-     gl_FragColor=vec4(c*a*(core+halo),1.);}`
+  // 暖陶橘內耳材質（線性色彩，呼應 ref1 黑貓暖橘紅內耳）
+  const earInnerMat=new T.ShaderMaterial({
+   transparent:true,depthWrite:true,uniforms:furU,
+   vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`uniform float uFade,uGlow;varying vec2 vU;
+    void main(){vec3 col=mix(vec3(.22,.055,.022),vec3(.55,.18,.06),vU.y)*(.92*uGlow);gl_FragColor=vec4(col,uFade);}`
   });
-  const mkPts=(pos,aS,mat)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aS',new T.Float32BufferAttribute(aS,4));const pts=new T.Points(g,mat);pts.frustumCulled=true;return pts};
-  // 順著毛流排列的橢圓球堆疊產生器（經線流線＋微隨機自然毛層）
-  const furEllipsoid=(pos,aS,cx,cy,cz,rx,ry,rz,streams,steps,colBase=.38,colTip=.68,shell=.92)=>{
-   const sn=Math.max(6,Math.round(streams*Math.sqrt(q))),st=Math.max(6,Math.round(steps*Math.sqrt(q)));
-   for(let s=0;s<sn;s++){
-    const th=(s/sn)*Math.PI*2+(s%2)*.14;
-    for(let i=0;i<st;i++){
-     const u=(i+.5)/st,phi=u*Math.PI;
-     const sp=Math.sin(phi),cp=Math.cos(phi);
-     const coat=shell+(1-shell)*Math.random();
-     const jx=R(.0022,-.0022),jy=R(.0022,-.0022),jz=R(.0022,-.0022);
-     const x=cx+rx*cp*coat+jx;
-     const y=cy+ry*sp*Math.sin(th)*coat+jy;
-     const z=cz+rz*sp*Math.cos(th)*coat+jz;
-     const belly=Math.sin(th)<-.25?.16:0;
-     const col=Math.min(1,colBase+(colTip-colBase)*u+belly+R(.06,-.06));
-     pos.push(x,y,z);aS.push(u,col,Math.random(),.55+.45*sp);
-    }
-   }
+  // 繪製高解析度日式動漫大琥珀橘眼貼圖（漸層橘金虹膜＋水亮大瞳孔＋雙白色動漫高光）
+  const mkEyeTex=()=>{
+   const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+   g.clearRect(0,0,256,256);
+   g.beginPath();g.arc(128,128,124,0,Math.PI*2);g.fillStyle='#0a0605';g.fill();
+   // 發光橘金琥珀虹膜（對應 ref1 暖橘大眼）
+   const ig=g.createRadialGradient(128,140,20,128,128,116);
+   ig.addColorStop(0,'#fff08a');ig.addColorStop(.42,'#ff9d14');ig.addColorStop(.80,'#e84c04');ig.addColorStop(1,'#6b1600');
+   g.beginPath();g.arc(128,128,115,0,Math.PI*2);g.fillStyle=ig;g.fill();
+   // 虹膜下方柔光月牙（動漫水潤感）
+   const cg=g.createRadialGradient(128,180,8,128,180,76);
+   cg.addColorStop(0,'rgba(255,248,192,0.92)');cg.addColorStop(1,'rgba(255,190,60,0)');
+   g.beginPath();g.arc(128,128,110,0,Math.PI*2);g.fillStyle=cg;g.fill();
+   // 圓潤大黑瞳孔
+   g.beginPath();g.arc(128,126,64,0,Math.PI*2);g.fillStyle='#050408';g.fill();
+   // 動漫雙高光（主大亮點＋副小星點）
+   g.fillStyle='#ffffff';
+   g.beginPath();g.ellipse(90,86,28,23,-.35,0,Math.PI*2);g.fill();
+   g.beginPath();g.arc(166,160,12,0,Math.PI*2);g.fill();
+   g.fillStyle='rgba(255,252,230,0.75)';
+   g.beginPath();g.arc(154,94,8,0,Math.PI*2);g.fill();
+   const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;return tx;
   };
-  // 新版貓咪骨架
+  const eyeTex=mkEyeTex();
+  const eyeU={uTex:{value:eyeTex},uFade:{value:1},uBlink:{value:0},uHappy:{value:0},uGlow:{value:1}};
+  const eyeMat=new T.ShaderMaterial({
+   transparent:true,depthWrite:true,uniforms:eyeU,
+   vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`uniform sampler2D uTex;uniform float uFade,uBlink,uHappy,uGlow;varying vec2 vU;
+    void main(){
+     vec2 p=vU-.5;float d=length(p);if(d>.495)discard;
+     float close=clamp(max(uBlink,uHappy*.85),0.,1.);
+     if(close>.55){
+      float arcY=.06-p.x*p.x*1.15;
+      float line=smoothstep(.085,.025,abs(p.y-arcY))*smoothstep(.42,.26,abs(p.x));
+      vec3 bg=vec3(.007,.0065,.010);
+      vec3 smile=vec3(1.,.65,.18)*1.3;
+      gl_FragColor=vec4(mix(bg,smile,line),uFade);return;
+     }
+     float openY=max(.14,1.-close*1.45);
+     vec2 uv2=vec2(vU.x,(vU.y-.5)/openY+.5);
+     if(uv2.y<0.||uv2.y>1.){gl_FragColor=vec4(vec3(.007,.0065,.010),uFade);return;}
+     vec4 tex=texture2D(uTex,uv2);
+     vec3 lin=pow(max(tex.rgb,vec3(0.)),vec3(2.2));
+     gl_FragColor=vec4(lin*(1.15*min(1.25,uGlow)),tex.a*uFade);}`
+  });
+  const noseMat=new T.MeshBasicMaterial({color:0x1b151c,transparent:true,opacity:1});
+  const mouthInMat=new T.MeshBasicMaterial({color:0xc94f5e,transparent:true,opacity:0});
+  const whiskMat=new T.MeshBasicMaterial({color:0xffdf9e,transparent:true,opacity:.48});
+  const pawPadMat=new T.MeshBasicMaterial({color:0xd47d6c,transparent:true,opacity:.95});
+  const fadeMats=[noseMat,pawPadMat];
+
+  // 新版動漫黑貓骨架
   const newCatG=new T.Group();rig.add(newCatG);
   const bodyG=new T.Group();bodyG.position.set(0,.225,0);newCatG.add(bodyG);
-  {const p=[],a=[];
-   // 主軀幹＋蓬鬆胸毛＋圓潤臀部＋脖頸過渡（保留橢圓球堆疊造型，略帶可愛 Q 版比例）
-   furEllipsoid(p,a,0,.015,0,.172,.092,.090,34,26,.22,.56,.88);
-   furEllipsoid(p,a,.108,.026,0,.098,.094,.090,26,20,.46,.86,.90);
-   furEllipsoid(p,a,-.112,.012,0,.106,.096,.095,26,20,.18,.50,.88);
-   furEllipsoid(p,a,.152,.088,0,.066,.060,.062,18,14,.36,.72,.90);
-   // 背後淡淡暖金脊線點綴
-   for(let i=0;i<Math.round(90*q);i++){const u=i/Math.max(1,Math.round(90*q)-1);p.push(.12-u*.28,.102+Math.sin(u*Math.PI)*.012,R(.016,-.016));a.push(u,.82,Math.random(),.85)}
-   bodyG.add(mkPts(p,a,furMat));
+  {
+   const torso=new T.Mesh(new T.SphereGeometry(1,22,16),furMat);torso.scale.set(.165,.088,.082);torso.position.set(-.01,.012,0);bodyG.add(torso);
+   const chest=new T.Mesh(new T.SphereGeometry(1,20,14),furMat);chest.scale.set(.092,.088,.082);chest.position.set(.092,.026,0);bodyG.add(chest);
+   const rump=new T.Mesh(new T.SphereGeometry(1,20,14),furMat);rump.scale.set(.102,.094,.090);rump.position.set(-.108,.010,0);bodyG.add(rump);
+   const neck=new T.Mesh(new T.CylinderGeometry(.044,.058,.11,16),furMat);neck.position.set(.138,.084,0);neck.rotation.z=-.38;bodyG.add(neck);
   }
-  // 頭部骨架（可轉頭看人、點頭、喵叫仰頭）
-  const headG=new T.Group();headG.position.set(.202,.138,0);bodyG.add(headG);
-  {const p=[],a=[];
-   // 圓潤 Q 版頭型＋蓬鬆雙頰＋立體小口鼻
-   furEllipsoid(p,a,0,.008,0,.095,.088,.102,32,24,.32,.72,.90);
-   for(const s of[-1,1])furEllipsoid(p,a,.022,-.018,s*.054,.054,.044,.052,16,12,.52,.88,.92);
-   furEllipsoid(p,a,.074,-.014,0,.034,.024,.042,14,10,.62,.92,.92);
-   // 小巧暖金鼻頭
-   for(let i=0;i<18;i++){const th=R(6.283),r=Math.sqrt(Math.random());p.push(.104+R(.002,-.002),-.007+Math.sin(th)*r*.007,Math.cos(th)*r*.010);a.push(.2,.95,Math.random(),.7)}
-   // 上嘴唇微笑 w 弧線
-   for(const s of[-1,1])for(let i=0;i<12;i++){const u=i/11;p.push(.098-u*.010,-.024-Math.sin(u*Math.PI)*.006,s*(u*.022));a.push(u,.88,Math.random(),.55)}
+  // 頭部骨架（圓潤大頭＋蓬鬆雙頰＋頭頂呆毛＋水靈大橘眼＋可愛口鼻）
+  const headG=new T.Group();headG.position.set(.188,.150,0);bodyG.add(headG);
+  {
+   const skull=new T.Mesh(new T.SphereGeometry(1,26,20),furMat);skull.scale.set(.104,.096,.116);skull.position.set(0,.010,0);headG.add(skull);
+   for(const s of[-1,1]){
+    const cheek=new T.Mesh(new T.SphereGeometry(1,16,12),furMat);cheek.scale.set(.058,.046,.062);cheek.position.set(.016,-.022,s*.060);headG.add(cheek);
+   }
+   const muzzle=new T.Mesh(new T.SphereGeometry(1,16,12),furMat);muzzle.scale.set(.038,.024,.044);muzzle.position.set(.076,-.022,0);headG.add(muzzle);
+   // 頭頂 3 撮可愛呆毛（還原 ref1 畫風）
+   for(const[tx,tz,rz,rx,h]of[[.008,0,.12,0,.042],[-.006,.024,-.16,.24,.036],[-.004,-.022,-.10,-.22,.034]]){
+    const tuft=new T.Mesh(new T.ConeGeometry(.011,h,8),furMat);tuft.position.set(tx,.102,tz);tuft.rotation.set(rx,0,rz);headG.add(tuft);
+   }
+   // 精緻小黑鼻頭
+   const nose=new T.Mesh(new T.SphereGeometry(.011,12,10),noseMat);nose.scale.set(.9,.75,1.25);nose.position.set(.114,-.014,0);headG.add(nose);
+   // 動漫雙大琥珀眼（微凸出於臉部曲面之前，確保 100% 完整不被臉頰遮擋！）
+   const eyeGeo=new T.CircleGeometry(.040,28);
+   for(const s of[-1,1]){
+    const eye=new T.Mesh(eyeGeo,eyeMat);
+    eye.position.set(.101,.022,s*.046);
+    eye.rotation.y=Math.PI/2-s*.36;
+    eye.rotation.x=s*.04;
+    headG.add(eye);
+   }
    // 細緻微光鬍鬚（每側 3 根）
-   for(const s of[-1,1])for(const[dy,ang]of[[.004,.16],[-.006,0],[-.016,-.15]])for(let i=1;i<=10;i++){const u=i/10;p.push(.076-u*.016,-.014+dy+u*ang*.035,s*(.048+u*.078));a.push(u,.86,Math.random(),.45*(1-u*.35))}
-   headG.add(mkPts(p,a,furMat));
+   const wGeo=new T.CylinderGeometry(.0009,.0004,.098,5);wGeo.rotateX(Math.PI/2);
+   for(const s of[-1,1]){
+    for(const[dy,ang]of[[.004,.16],[-.006,0],[-.016,-.16]]){
+     const w=new T.Mesh(wGeo,whiskMat);
+     w.position.set(.080,-.020+dy,s*.090);
+     w.rotation.x=s*ang;w.rotation.y=-s*.22;
+     headG.add(w);
+    }
+   }
   }
-  // 雙耳骨架（可獨立微動）
+  // 大尖耳骨架（外黑＋內暖橘紅，獨立微動）
   const ears=[];
   for(const s of[-1,1]){
-   const earG=new T.Group();earG.position.set(.006,.068,s*.058);earG.rotation.x=s*-.18;headG.add(earG);ears.push({g:earG,s});
-   const p=[],a=[];const rows=Math.round(14*Math.sqrt(q)),cols=Math.round(14*Math.sqrt(q));
-   for(let i=0;i<rows;i++){
-    const u=i/(rows-1),w=(1-u*.82)*.038,thk=(1-u*.75)*.016;
-    for(let j=0;j<cols;j++){
-     const v=(j/(cols-1))*2-1,z=v*w,x=-(v*v)*.014+Math.cos(v*1.5)*thk;
-     p.push(x+R(.0015,-.0015),u*.078+R(.0015,-.0015),z*s+R(.0015,-.0015));
-     const inner=Math.abs(v)<.48&&u>.15&&u<.82;
-     a.push(u,inner?.94:.38+u*.30,Math.random(),inner?.65:.75*(1-u*.25));
-    }
-   }
-   earG.add(mkPts(p,a,furMat));
+   const earG=new T.Group();earG.position.set(.004,.076,s*.064);earG.rotation.x=s*-.24;earG.rotation.z=-.06;headG.add(earG);ears.push({g:earG,s});
+   const outer=new T.Mesh(new T.ConeGeometry(.046,.112,14),furMat);outer.scale.set(.68,1,1.05);outer.position.set(0,.050,0);earG.add(outer);
+   const inner=new T.Mesh(new T.ConeGeometry(.029,.078,12),earInnerMat);inner.scale.set(.42,1,.88);inner.position.set(.018,.044,0);earG.add(inner);
   }
-  // 溫柔眼睛（暖蜜金色杏眼弧線，會自然眨眼與笑眼彎彎，不再死瞪）
-  {const p=[],a=[];const eyeY=.016;
-   for(const s of[-1,1]){
-    for(let i=0;i<22;i++){
-     const yNorm=(i/21)*2-1,arch=Math.cos(yNorm*1.45);
-     const x=.083-yNorm*yNorm*.014,z=s*(.041+yNorm*.018);
-     // 上眼瞼柔弧
-     p.push(x,eyeY+.011*arch-.002*yNorm,z);a.push(1,yNorm,s,eyeY);
-     // 下眼瞼柔弧
-     if(i>2&&i<19){p.push(x+.001,eyeY-.0085*arch-.001*yNorm,z);a.push(-1,yNorm,s,eyeY)}
-    }
-    // 柔光瞳仁（溫潤不刺眼）
-    for(let i=0;i<14;i++){
-     const th=(i/14)*Math.PI*2,r=.0045;
-     p.push(.085,eyeY+Math.sin(th)*r,s*(.041+Math.cos(th)*r*1.1));
-     a.push(0,Math.cos(th)*.4,s,eyeY);
-    }
-   }
-   headG.add(mkPts(p,a,eyeMat));
+  // 下顎與粉紅張口骨架（平常閉合不外露，隨貓叫聲同步張開）
+  const jawG=new T.Group();jawG.position.set(.064,-.034,0);headG.add(jawG);
+  {
+   const chin=new T.Mesh(new T.SphereGeometry(1,14,10),furMat);chin.scale.set(.030,.016,.030);chin.position.set(.018,-.008,0);jawG.add(chin);
+   const mIn=new T.Mesh(new T.SphereGeometry(.015,12,10),mouthInMat);mIn.scale.set(1.1,.75,1.05);mIn.position.set(.028,.002,0);jawG.add(mIn);
   }
-  // 下顎與張口骨架（隨貓叫聲同步開合）
-  const jawG=new T.Group();jawG.position.set(.056,-.030,0);headG.add(jawG);
-  {const p=[],a=[];
-   furEllipsoid(p,a,.022,-.008,0,.028,.016,.028,12,8,.56,.88,.92);
-   for(let i=0;i<18;i++){const u=(i/17)*2-1;p.push(.038-u*u*.010,.002-Math.cos(u*1.3)*.005,u*.020);a.push(.5,.96,Math.random(),.7)}
-   jawG.add(mkPts(p,a,furMat));
-  }
-  // 四肢骨架（從肩／髖關節自然擺動，坐下時後腿收攏）
+  // 四肢骨架（纖細優雅四腿＋小圓肉球爪）
   const legs=[];
-  for(const[name,lx,ly,lz,ph,front]of[['FL',.125,-.030,.048,0,1],['FR',.125,-.030,-.048,Math.PI,1],['BL',-.120,-.028,.050,Math.PI,0],['BR',-.120,-.028,-.050,0,0]]){
+  for(const[name,lx,ly,lz,ph,front]of[['FL',.112,-.030,.044,0,1],['FR',.112,-.030,-.044,Math.PI,1],['BL',-.112,-.028,.046,Math.PI,0],['BR',-.112,-.028,-.046,0,0]]){
    const lg=new T.Group();lg.position.set(lx,ly,lz);bodyG.add(lg);
-   const p=[],a=[];
-   // 大腿／上臂＋小腿＋可愛圓肉球爪
-   furEllipsoid(p,a,0,-.045,0,.034,.060,.032,14,12,.26,.55,.90);
-   furEllipsoid(p,a,.004,-.125,0,.024,.068,.024,14,12,.34,.70,.90);
-   furEllipsoid(p,a,.018,-.182,0,.032,.020,.028,12,10,.65,.95,.92);
-   lg.add(mkPts(p,a,furMat));
+   const upper=new T.Mesh(new T.SphereGeometry(1,14,10),furMat);upper.scale.set(.034,.062,.030);upper.position.set(0,-.042,0);lg.add(upper);
+   const lower=new T.Mesh(new T.CylinderGeometry(.022,.018,.135,12),furMat);lower.position.set(.004,-.116,0);lg.add(lower);
+   const paw=new T.Mesh(new T.SphereGeometry(1,14,10),furMat);paw.scale.set(.032,.020,.026);paw.position.set(.018,-.182,0);lg.add(paw);
+   const pad=new T.Mesh(new T.SphereGeometry(.011,10,8),pawPadMat);pad.scale.set(1.2,.45,1.1);pad.position.set(.022,-.194,0);lg.add(pad);
    legs.push({g:lg,ph,front,baseY:ly});
   }
-  // 蓬鬆四段關節尾巴（無縫銜接重疊橢圓球，鏈式 S 型微翹搖擺）
+  // 優雅四段關節彎尾（流暢 S 型微翹搖擺）
   const tailSegs=[];let tailParent=bodyG;
-  const tailSpecs=[[-.175,.046,0,-.054,.034,.028,.26,.52],[-.058,.036,0,-.050,.042,.026,.40,.68],[-.052,.044,0,-.044,.046,.024,.56,.84],[-.044,.048,0,-.034,.042,.023,.74,.96]];
+  const tailSpecs=[[-.182,.042,0,-.058,.034,.020],[-.056,.034,0,-.054,.044,.018],[-.052,.042,0,-.046,.048,.016],[-.044,.046,0,-.034,.042,.014]];
   for(let i=0;i<tailSpecs.length;i++){
-   const[tx,ty,tz,dx,dy,rr,c0,c1]=tailSpecs[i];
+   const[tx,ty,tz,dx,dy,rr]=tailSpecs[i];
    const tg=new T.Group();tg.position.set(tx,ty,tz);tailParent.add(tg);
-   const p=[],a=[];
-   // 沿著段方向連續堆疊 2 顆重疊橢圓球，完全消除分段空隙
-   for(const f of[.28,.74])furEllipsoid(p,a,dx*f,dy*f,0,Math.hypot(dx,dy)*.42,rr,rr,14,10,c0+(c1-c0)*f*.5,c1,.88);
-   tg.add(mkPts(p,a,furMat));tailSegs.push(tg);tailParent=tg;
+   const len=Math.hypot(dx,dy);
+   const seg=new T.Mesh(new T.CapsuleGeometry(rr,len*.72,6,12),furMat);
+   seg.position.set(dx*.5,dy*.5,0);
+   seg.rotation.z=Math.atan2(dy,dx)-Math.PI/2;
+   tg.add(seg);tailSegs.push(tg);tailParent=tg;
+  }
+  // 細緻金色星光微粒（呼應 ref1 左下角金粉與「光的礦脈」意象）
+  const spU={t:{value:0},h:{value:800},fade:{value:1},glow:{value:1},rm:{value:RM?1:0}};
+  {const p=[],a=[],N=Math.round(72*q);
+   for(let i=0;i<N;i++){
+    const th=R(6.283),r=.14+Math.random()*.20;
+    p.push(Math.cos(th)*r*.95+.04,.06+Math.random()*.42,Math.sin(th)*r*.75);
+    a.push(Math.random(),Math.random(),Math.random(),.5+Math.random()*.5);
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aS',new T.Float32BufferAttribute(a,4));
+   const spMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:spU,
+    vertexShader:`attribute vec4 aS;uniform float t,h,fade,glow,rm;varying float a;varying vec3 c;
+     void main(){vec3 p=position;float m=1.-rm*.75;
+      p.y+=sin(t*(1.1+aS.x)+aS.z*20.)*.03*m+(1.-fade)*.15;
+      p.xz+=vec2(cos(t*.8+aS.y*12.),sin(t*.7+aS.z*12.))*.02*m;
+      vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(h*.0052*aS.w/max(.35,-v.z),1.2,7.5);
+      c=mix(vec3(1.,.72,.22),vec3(1.,.95,.72),aS.y);
+      a=(.25+.65*pow(.5+.5*sin(t*(1.6+aS.x*2.)+aS.z*40.),3.))*fade*glow;
+      gl_Position=projectionMatrix*v;}`,
+    fragmentShader:`varying float a;varying vec3 c;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(c*a*exp(-d*d*20.),1.);}`
+   });
+   const spPts=new T.Points(g,spMat);spPts.frustumCulled=true;newCatG.add(spPts);
+  }
+  // 腳底柔和暖金光暈（讓黑貓在深色地面也清晰立體、有奇幻陪伴感）
+  const haloU={fade:{value:1},glow:{value:1}};
+  {const hg=new T.PlaneGeometry(.58,.58);hg.rotateX(-Math.PI/2);
+   const hm=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:haloU,
+    vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform float fade,glow;varying vec2 u;void main(){float d=length(u-.5)*2.;float g=pow(max(0.,1.-d),2.4)*.28;gl_FragColor=vec4(vec3(1.,.68,.24)*g*fade*glow,1.);}'
+   });
+   const halo=new T.Mesh(hg,hm);halo.position.set(.02,.004,0);newCatG.add(halo);
   }
   // 隱形點擊碰撞盒（防止點貓咪時穿透到地板，並完全不影響視覺）
   const hitbox=new T.Mesh(new T.SphereGeometry(.28,12,10),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
@@ -219,7 +251,6 @@ export function creatures(W,mobile){
    const target=nearest(x,y,2.5)||[c.x,c.y];
    const dTarget=Math.hypot(target[0]-c.x,target[1]-c.y);
    let mv=0;
-   // 距離過遠（>14m）或無路可達時：化光消散 → 在合法點凝聚重現
    if(c.warp){
     if(c.warp.phase==='out'){
      c.fade=Math.max(0,c.fade-dt*3.2);
@@ -232,7 +263,6 @@ export function creatures(W,mobile){
     c.warp={x:target[0],y:target[1],phase:'out'};c.route=null;
    }else{
     c.fade=Math.min(1,c.fade+dt*3);
-    // 節流重算路徑：目標移動 >0.55m 且冷卻結束，或尚未有路徑時才計算
     const goalMoved=!c.goal||Math.hypot(target[0]-c.goal[0],target[1]-c.goal[1])>.55;
     const needRepath=(!c.route&&dTarget>.16)||(goalMoved&&c.repathT<=0);
     if(needRepath){
@@ -267,10 +297,8 @@ export function creatures(W,mobile){
    const sp=mv/Math.max(dt,.001);
    c.w=T.MathUtils.damp(c.w,Math.min(1,sp/.85),7,dt);
    c.s+=mv*.68;
-   // 停下超過 2.2 秒自動優雅坐下
    if(c.w<.08&&!c.warp)c.idleT+=dt;else c.idleT=0;
    c.sit=T.MathUtils.damp(c.sit,c.idleT>2.2?1:0,3.2,dt);
-   // 腳印放置與按需 GPU 更新
    c.d+=mv;
    if(c.d>.28&&c.fade>.7){
     c.d=0;c.sd=-c.sd;
@@ -283,7 +311,6 @@ export function creatures(W,mobile){
    for(let i=0;i<NP;i++)if(al[i]>0){al[i]=Math.max(0,al[i]-dt*.14);anyPaw=true}
    if(anyPaw||pawDirty){pg.attributes.aA.needsUpdate=true;pawDirty=anyPaw}
 
-   // 眨眼、開心、與貓叫同步嘴巴開合
    c.nextBlink-=dt;
    if(c.nextBlink<=0){c.nextBlink=3.4+Math.random()*3.2;c.blink=1}
    if(c.blink>0)c.blink=Math.max(0,c.blink-dt*5.5);
@@ -291,27 +318,21 @@ export function creatures(W,mobile){
    if(c.mouthT>0){
     c.mouthT=Math.max(0,c.mouthT-dt);
     const p=1-c.mouthT/Math.max(.01,c.mouthDur);
-    // 雙峰自然「喵嗚」口型包絡
     c.mouth=Math.sin(Math.min(1,p)*Math.PI)*(.72+.28*Math.sin(p*Math.PI*2.2))*c.mouthAmp;
    }else{c.mouth=T.MathUtils.damp(c.mouth,0,12,dt)}
 
-   // 更新骨架姿勢（隱形骨架驅動純光點身體）
    const t=W.time?.value||0,rmScale=RM?.25:1;
    catRoot.position.copy(V(c.x,c.y,.01));catRoot.rotation.y=c.h;
    const gait=c.s*9.2;
    bodyG.position.y=.225-c.sit*.036+Math.sin(gait*2)*.008*c.w*rmScale+Math.sin(t*1.6)*.0025*rmScale;
    bodyG.rotation.z=c.sit*.34+Math.sin(gait)*.025*c.w*rmScale;
-   // 頭部溫柔抬頭、看人、喵叫仰首
    let lookYaw=0;
    if(lookAt){lookYaw=T.MathUtils.clamp(wrapA(Math.atan2(lookAt[1]-c.y,lookAt[0]-c.x)-c.h),-.58,.58)}
    headG.rotation.y=T.MathUtils.damp(headG.rotation.y,lookYaw*.75+Math.sin(t*.45)*.05*rmScale,5,dt);
    headG.rotation.z=-c.sit*.24+c.mouth*.16+Math.sin(t*1.1)*.025*rmScale;
-   headG.rotation.x=Math.sin(t*.7)*.04*c.happy*rmScale;
-   // 雙耳輕微生動抽動
-   for(const e of ears){e.g.rotation.z=Math.sin(t*2.1+e.s*1.8)*.04*rmScale+c.happy*.09;e.g.rotation.x=e.s*(-.18-c.mouth*.06)}
-   // 嘴巴隨貓叫聲張合
-   jawG.rotation.z=-c.mouth*.46;jawG.position.y=-.030-c.mouth*.014;
-   // 四肢對角步態與坐姿收腿
+   headG.rotation.x=Math.sin(t*.7)*.05*c.happy*rmScale;
+   for(const e of ears){e.g.rotation.z=-.06+Math.sin(t*2.1+e.s*1.8)*.04*rmScale+c.happy*.09;e.g.rotation.x=e.s*(-.24-c.mouth*.06)}
+   jawG.rotation.z=-c.mouth*.48;jawG.position.y=-.034-c.mouth*.016;
    for(const l of legs){
     const sw=Math.sin(gait+l.ph)*.48*c.w*rmScale;
     if(l.front){
@@ -322,17 +343,20 @@ export function creatures(W,mobile){
      l.g.position.y=l.baseY-c.sit*.032+Math.max(0,Math.cos(gait+l.ph))*.024*c.w*rmScale;
     }
    }
-   // 尾巴鏈式自然搖擺
    for(let i=0;i<tailSegs.length;i++){
     const phase=t*(1.7+c.w*.9+c.happy*.6)-i*.75;
-    tailSegs[i].rotation.y=Math.sin(phase)*(.16+i*.06)*rmScale;
-    tailSegs[i].rotation.z=(.06+c.happy*.05-c.sit*.08)+Math.cos(phase*.8)*.04*rmScale;
+    tailSegs[i].rotation.y=Math.sin(phase)*(.18+i*.06)*rmScale;
+    tailSegs[i].rotation.z=(.06+c.happy*.06-c.sit*.08)+Math.cos(phase*.8)*.04*rmScale;
    }
-   // 更新著色器 uniforms
    const hh=H()*1.55;
-   furUniforms.t.value=t;furUniforms.h.value=hh;furUniforms.k.value=c.glow;furUniforms.fade.value=c.fade;
-   eyeUniforms.t.value=t;eyeUniforms.h.value=hh;eyeUniforms.k.value=c.glow;eyeUniforms.fade.value=c.fade;
-   eyeUniforms.blink.value=Math.sin(c.blink*Math.PI);eyeUniforms.happy.value=Math.min(1,c.happy);
+   furU.uFade.value=c.fade;furU.uGlow.value=c.glow;furU.uTime.value=t;
+   eyeU.uFade.value=c.fade;eyeU.uGlow.value=c.glow;
+   eyeU.uBlink.value=Math.sin(c.blink*Math.PI);eyeU.uHappy.value=Math.min(1,c.happy);
+   spU.t.value=t;spU.h.value=hh;spU.fade.value=c.fade;spU.glow.value=c.glow;
+   haloU.fade.value=c.fade;haloU.glow.value=c.glow;
+   for(const fm of fadeMats)fm.opacity=c.fade;
+   mouthInMat.opacity=Math.min(1,c.mouth*2.8)*c.fade;
+   whiskMat.opacity=.48*c.fade;
    if(legacyCat&&legacyCat.visible){
     const u=legacyCat.material.uniforms;u.t.value=t;u.w.value=c.w;u.s.value=c.s;u.h.value=hh;u.k.value=c.glow*c.fade;
    }

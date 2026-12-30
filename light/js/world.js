@@ -153,8 +153,8 @@ export class World{
   const up=M('uniform sampler2D a;uniform vec2 px;void main(){vec3 c=texture2D(a,u).rgb*.25;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);c+=texture2D(a,u+o*px).rgb*.125;}c+=(texture2D(a,u+vec2(px.x,0.)*1.4).rgb+texture2D(a,u-vec2(px.x,0.)*1.4).rgb+texture2D(a,u+vec2(0.,px.y)*1.4).rgb+texture2D(a,u-vec2(0.,px.y)*1.4).rgb)*.0625;gl_FragColor=vec4(c*.9,1.);}',{a:{value:null},px:{value:new T.Vector2}},T.CustomBlending);up.blendSrc=T.OneFactor;up.blendDst=T.OneFactor;
   const fin=M(`uniform sampler2D a,b;uniform float t,ex;uniform vec3 g;uniform vec2 rs;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+t)*43758.5453);}
    vec3 tm(vec3 c){float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));const float s=.74;if(p<s)return c;float d=1.-s;float n=1.-d*d/(p+d-s);c*=n/p;float k=1.-1./(.12*(p-n)+1.);return mix(c,vec3(n),k);}
-   void main(){vec3 c=texture2D(a,u).rgb+texture2D(b,u).rgb*.11;c*=g*ex;c=tm(c);vec2 q=(u-.5)*vec2(min(rs.x/rs.y,1.),min(rs.y/rs.x,1.)+.15);c*=1.-smoothstep(.12,.72,dot(q,q)*1.9)*.55;
-   c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));c=mix(c,c*c*(3.-2.*c),.16);c+=(h(gl_FragCoord.xy)-.5)*.018;gl_FragColor=vec4(c,1.);}`,{a:{value:null},b:{value:null},t:{value:0},ex:{value:1},g:{value:this.grade},rs:{value:new T.Vector2(1,1)}});
+   void main(){vec3 c=texture2D(a,u).rgb+texture2D(b,u).rgb*.13;c=c*g*ex+vec3(.013,.012,.015);c=tm(c);vec2 q=(u-.5)*vec2(min(rs.x/rs.y,1.),min(rs.y/rs.x,1.)+.15);c*=1.-smoothstep(.18,.78,dot(q,q)*1.7)*.26;
+   c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));c=mix(c,c*c*(3.-2.*c),.07);c+=(h(gl_FragCoord.xy)-.5)*.015;gl_FragColor=vec4(c,1.);}`,{a:{value:null},b:{value:null},t:{value:0},ex:{value:1.32},g:{value:this.grade},rs:{value:new T.Vector2(1,1)}});
   return{q,s,c,dn,up,fin}}
  pass(m,to){this.post.q.material=m;this.r.setRenderTarget(to);this.r.render(this.post.s,this.post.c)}
  // 反射探針：開場時在每一區拍一次環境
