@@ -23,7 +23,7 @@ export function creatures(W,mobile){
   const state={x:startP[0],y:startP[1],h:0,d:0,w:0,s:0,sd:1,route:null,goal:null,repathT:0,fade:1,warp:null,idleT:0,sit:0,blink:0,nextBlink:3.2,happy:0,mouth:0,mouthT:0,mouthDur:0,mouthAmp:1,glow:1,rm:RM};
   catRoot.userData=state;
 
-  // 日式動漫絲絨黑毛材質（注意：world.js 後處理會做線性→sRGB 轉換，線性深黑為 0.005~0.018，搭配暖金邊緣光）
+  // 日式動漫絲絨黑毛材質（注意：world.js 後處理會做線性→sRGB 轉換，線性深黑為 0.005~0.018，搭配柔暖邊緣光）
   const furU={uFade:{value:1},uGlow:{value:1},uTime:{value:0}};
   const furMat=new T.ShaderMaterial({
    transparent:true,depthWrite:true,uniforms:furU,
@@ -38,38 +38,56 @@ export function creatures(W,mobile){
      // 暖金琥珀細緻邊緣光（Fresnel Rim Light），保留純黑絨毛同時在暗景中輪廓立體
      float rim=pow(1.-max(dot(N,V),0.),2.85);
      float topRim=smoothstep(-.15,.9,N.y)*.45+.55;
-     vec3 rimCol=mix(vec3(.95,.46,.10),vec3(1.,.82,.38),rim);
-     col+=rimCol*rim*topRim*(.46*uGlow);
+     vec3 rimCol=mix(vec3(.88,.50,.18),vec3(1.,.82,.42),rim);
+     col+=rimCol*rim*topRim*(.42*uGlow);
      gl_FragColor=vec4(col,uFade);}`
   });
-  // 暖陶橘內耳材質（線性色彩，呼應 ref1 黑貓暖橘紅內耳）
+  // 耳朵專用柔邊黑毛材質（邊緣光內縮＋最外緣柔化，避免在花磚與礦脈背景顯得過硬）
+  const earFurMat=new T.ShaderMaterial({
+   transparent:true,depthWrite:true,uniforms:furU,
+   vertexShader:`varying vec3 vN,vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform float uFade,uGlow;varying vec3 vN,vV;
+    void main(){vec3 N=normalize(vN),V=normalize(vV);
+     float ndv=max(dot(N,V),0.);
+     vec3 L=normalize(vec3(.45,.85,.35));
+     float toon=smoothstep(.35,.72,dot(N,L)*.5+.5);
+     vec3 col=mix(vec3(.005,.0048,.0075),vec3(.017,.015,.023),toon);
+     // 邊緣光在極邊處收斂為深炭黑柔邊，不產生硬亮框線
+     float softRim=pow(1.-ndv,2.2)*smoothstep(.05,.36,ndv);
+     vec3 rimCol=vec3(.78,.48,.22);
+     col+=rimCol*softRim*(.26*uGlow);
+     float edgeAlpha=smoothstep(0.,.14,ndv);
+     gl_FragColor=vec4(col,uFade*edgeAlpha);}`
+  });
+  // 低飽和暖陶橘／焦糖棕內耳材質（與眼緣過渡色系收斂一致）
   const earInnerMat=new T.ShaderMaterial({
    transparent:true,depthWrite:true,uniforms:furU,
    vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
    fragmentShader:`uniform float uFade,uGlow;varying vec2 vU;
-    void main(){vec3 col=mix(vec3(.22,.055,.022),vec3(.55,.18,.06),vU.y)*(.92*uGlow);gl_FragColor=vec4(col,uFade);}`
+    void main(){vec3 col=mix(vec3(.13,.055,.028),vec3(.34,.155,.078),vU.y)*(.90*uGlow);gl_FragColor=vec4(col,uFade);}`
   });
-  // 繪製高解析度日式動漫大琥珀橘眼貼圖（漸層橘金虹膜＋水亮大瞳孔＋雙白色動漫高光）
+  // 繪製高解析度日式動漫大琥珀焦糖眼貼圖（移除紅圈，改為深炭黑柔邊＋低飽和焦糖暖金虹膜）
   const mkEyeTex=()=>{
    const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
    g.clearRect(0,0,256,256);
-   g.beginPath();g.arc(128,128,124,0,Math.PI*2);g.fillStyle='#0a0605';g.fill();
-   // 發光橘金琥珀虹膜（對應 ref1 暖橘大眼）
-   const ig=g.createRadialGradient(128,140,20,128,128,116);
-   ig.addColorStop(0,'#fff08a');ig.addColorStop(.42,'#ff9d14');ig.addColorStop(.80,'#e84c04');ig.addColorStop(1,'#6b1600');
-   g.beginPath();g.arc(128,128,115,0,Math.PI*2);g.fillStyle=ig;g.fill();
+   // 深炭黑柔邊外框（低對比、不搶戲）
+   g.beginPath();g.arc(128,128,124,0,Math.PI*2);g.fillStyle='#131114';g.fill();
+   // 暖金琥珀 → 焦糖棕過渡虹膜（與內耳暖陶橘／焦糖棕收斂一致，無紅光／血絲感）
+   const ig=g.createRadialGradient(128,138,18,128,128,112);
+   ig.addColorStop(0,'#fff0a8');ig.addColorStop(.45,'#ebb044');ig.addColorStop(.76,'#ad682c');ig.addColorStop(.92,'#4d2e1b');ig.addColorStop(1,'#161316');
+   g.beginPath();g.arc(128,128,112,0,Math.PI*2);g.fillStyle=ig;g.fill();
    // 虹膜下方柔光月牙（動漫水潤感）
-   const cg=g.createRadialGradient(128,180,8,128,180,76);
-   cg.addColorStop(0,'rgba(255,248,192,0.92)');cg.addColorStop(1,'rgba(255,190,60,0)');
-   g.beginPath();g.arc(128,128,110,0,Math.PI*2);g.fillStyle=cg;g.fill();
+   const cg=g.createRadialGradient(128,178,8,128,178,72);
+   cg.addColorStop(0,'rgba(255,244,190,0.82)');cg.addColorStop(1,'rgba(235,180,85,0)');
+   g.beginPath();g.arc(128,128,104,0,Math.PI*2);g.fillStyle=cg;g.fill();
    // 圓潤大黑瞳孔
-   g.beginPath();g.arc(128,126,64,0,Math.PI*2);g.fillStyle='#050408';g.fill();
+   g.beginPath();g.arc(128,126,64,0,Math.PI*2);g.fillStyle='#09080b';g.fill();
    // 動漫雙高光（主大亮點＋副小星點）
    g.fillStyle='#ffffff';
-   g.beginPath();g.ellipse(90,86,28,23,-.35,0,Math.PI*2);g.fill();
-   g.beginPath();g.arc(166,160,12,0,Math.PI*2);g.fill();
-   g.fillStyle='rgba(255,252,230,0.75)';
-   g.beginPath();g.arc(154,94,8,0,Math.PI*2);g.fill();
+   g.beginPath();g.ellipse(90,86,27,22,-.35,0,Math.PI*2);g.fill();
+   g.beginPath();g.arc(166,160,11.5,0,Math.PI*2);g.fill();
+   g.fillStyle='rgba(255,252,232,0.72)';
+   g.beginPath();g.arc(154,94,7.5,0,Math.PI*2);g.fill();
    const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;return tx;
   };
   const eyeTex=mkEyeTex();
@@ -80,20 +98,21 @@ export function creatures(W,mobile){
    fragmentShader:`uniform sampler2D uTex;uniform float uFade,uBlink,uHappy,uGlow;varying vec2 vU;
     void main(){
      vec2 p=vU-.5;float d=length(p);if(d>.495)discard;
+     float rimSoft=smoothstep(.495,.435,d);
      float close=clamp(max(uBlink,uHappy*.85),0.,1.);
      if(close>.55){
       float arcY=.06-p.x*p.x*1.15;
       float line=smoothstep(.085,.025,abs(p.y-arcY))*smoothstep(.42,.26,abs(p.x));
       vec3 bg=vec3(.007,.0065,.010);
-      vec3 smile=vec3(1.,.65,.18)*1.3;
-      gl_FragColor=vec4(mix(bg,smile,line),uFade);return;
+      vec3 smile=vec3(1.,.72,.26)*1.25;
+      gl_FragColor=vec4(mix(bg,smile,line),uFade*rimSoft);return;
      }
      float openY=max(.14,1.-close*1.45);
      vec2 uv2=vec2(vU.x,(vU.y-.5)/openY+.5);
-     if(uv2.y<0.||uv2.y>1.){gl_FragColor=vec4(vec3(.007,.0065,.010),uFade);return;}
+     if(uv2.y<0.||uv2.y>1.){gl_FragColor=vec4(vec3(.007,.0065,.010),uFade*rimSoft);return;}
      vec4 tex=texture2D(uTex,uv2);
      vec3 lin=pow(max(tex.rgb,vec3(0.)),vec3(2.2));
-     gl_FragColor=vec4(lin*(1.15*min(1.25,uGlow)),tex.a*uFade);}`
+     gl_FragColor=vec4(lin*(1.08*min(1.22,uGlow)),tex.a*uFade*rimSoft);}`
   });
   const noseMat=new T.MeshBasicMaterial({color:0x1b151c,transparent:true,opacity:1});
   const mouthInMat=new T.MeshBasicMaterial({color:0xc94f5e,transparent:true,opacity:0});
@@ -144,12 +163,12 @@ export function creatures(W,mobile){
     }
    }
   }
-  // 大尖耳骨架（外黑＋內暖橘紅，獨立微動）
+  // 大尖耳骨架（外柔邊深炭黑＋低飽和暖陶橘內耳，獨立微動）
   const ears=[];
   for(const s of[-1,1]){
    const earG=new T.Group();earG.position.set(.004,.076,s*.064);earG.rotation.x=s*-.24;earG.rotation.z=-.06;headG.add(earG);ears.push({g:earG,s});
-   const outer=new T.Mesh(new T.ConeGeometry(.046,.112,14),furMat);outer.scale.set(.68,1,1.05);outer.position.set(0,.050,0);earG.add(outer);
-   const inner=new T.Mesh(new T.ConeGeometry(.029,.078,12),earInnerMat);inner.scale.set(.42,1,.88);inner.position.set(.018,.044,0);earG.add(inner);
+   const outer=new T.Mesh(new T.ConeGeometry(.046,.110,16),earFurMat);outer.scale.set(.68,1,1.05);outer.position.set(0,.049,0);earG.add(outer);
+   const inner=new T.Mesh(new T.ConeGeometry(.028,.076,12),earInnerMat);inner.scale.set(.42,1,.88);inner.position.set(.018,.044,0);earG.add(inner);
   }
   // 下顎與粉紅張口骨架（平常閉合不外露，隨貓叫聲同步張開）
   const jawG=new T.Group();jawG.position.set(.064,-.034,0);headG.add(jawG);
