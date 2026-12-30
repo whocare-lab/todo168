@@ -93,24 +93,22 @@ export function creatures(W,mobile){
   const eyeTex=mkEyeTex();
   const eyeU={uTex:{value:eyeTex},uFade:{value:1},uBlink:{value:0},uHappy:{value:0},uGlow:{value:1}};
   const eyeMat=new T.ShaderMaterial({
-   transparent:true,depthWrite:true,uniforms:eyeU,
+   transparent:true,depthWrite:false,uniforms:eyeU,
    vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
    fragmentShader:`uniform sampler2D uTex;uniform float uFade,uBlink,uHappy,uGlow;varying vec2 vU;
     void main(){
      vec2 p=vU-.5;float d=length(p);if(d>.495)discard;
      float rimSoft=smoothstep(.495,.435,d);
      float close=clamp(max(uBlink,uHappy*.85),0.,1.);
-     if(close>.55){
+     // 乾淨的大眼 <-> 閉合／^ ^ 笑眼切換：絕不壓扁虹膜、不在眼眶疊加多餘暗色遮罩
+     if(close>.45){
       float arcY=.06-p.x*p.x*1.15;
       float line=smoothstep(.085,.025,abs(p.y-arcY))*smoothstep(.42,.26,abs(p.x));
-      vec3 bg=vec3(.007,.0065,.010);
+      if(line<.02)discard;
       vec3 smile=vec3(1.,.72,.26)*1.25;
-      gl_FragColor=vec4(mix(bg,smile,line),uFade*rimSoft);return;
+      gl_FragColor=vec4(smile,line*uFade);return;
      }
-     float openY=max(.14,1.-close*1.45);
-     vec2 uv2=vec2(vU.x,(vU.y-.5)/openY+.5);
-     if(uv2.y<0.||uv2.y>1.){gl_FragColor=vec4(vec3(.007,.0065,.010),uFade*rimSoft);return;}
-     vec4 tex=texture2D(uTex,uv2);
+     vec4 tex=texture2D(uTex,vU);
      vec3 lin=pow(max(tex.rgb,vec3(0.)),vec3(2.2));
      gl_FragColor=vec4(lin*(1.08*min(1.22,uGlow)),tex.a*uFade*rimSoft);}`
   });
@@ -332,7 +330,7 @@ export function creatures(W,mobile){
 
    c.nextBlink-=dt;
    if(c.nextBlink<=0){c.nextBlink=3.4+Math.random()*3.2;c.blink=1}
-   if(c.blink>0)c.blink=Math.max(0,c.blink-dt*5.5);
+   if(c.blink>0)c.blink=Math.max(0,c.blink-dt*7.2);
    c.happy=Math.max(0,c.happy-dt);
    if(c.mouthT>0){
     c.mouthT=Math.max(0,c.mouthT-dt);
