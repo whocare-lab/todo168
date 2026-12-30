@@ -36,8 +36,8 @@ const cardW=()=>innerWidth>=760?400:innerHeight<=480&&innerWidth>=560?innerWidth
 function focus(id){st.focus=id;st.want=null;show(id);play(id);
  if(st.tour)st.next=performance.now()+9500}
 function leave(){if(st.focus||st.want){stopVid();st.focus=st.want=null;hideCard()}}
-function show(id){$('#room').style.opacity=0;$('#hint').hidden=true;const t=ALL.find(q=>q.id==id),c=$('#card'),q=s=>c.querySelector(s);q('small').textContent=`${t.cat.name}・第 ${t.n} 件`;q('h2').textContent=`〈${t.t}〉`;q('.med').textContent=t.med+'，2026';q('.txt').textContent=t.txt;q('.nt').textContent=t.note;q('.nt').hidden=!t.note;$('#open').dataset.id=id;$('#post').hidden=!t.post;if(t.post)$('#post').href=t.post;c.scrollTop=0;c.classList.add('on');$('#hud').classList.add('off');$('#joy').hidden=true}
-function hideCard(){$('#card').classList.remove('on');$('#hud').classList.remove('off');$('#joy').hidden=st.mode!='walk'}
+function show(id){$('#room').style.opacity=0;$('#hint').hidden=true;const t=ALL.find(q=>q.id==id),c=$('#card'),q=s=>c.querySelector(s);q('small').textContent=`${t.cat.name}・第 ${t.n} 件`;q('h2').textContent=`〈${t.t}〉`;q('.med').textContent=t.med+'，2026';q('.txt').textContent=t.txt;q('.nt').textContent=t.note;q('.nt').hidden=!t.note;$('#open').dataset.id=id;$('#post').hidden=!t.post;if(t.post)$('#post').href=t.post;c.scrollTop=0;c.classList.add('on');$('#hud').classList.add('off');$('#joy').hidden=$('#swap').hidden=true}
+function hideCard(){$('#card').classList.remove('on');$('#hud').classList.remove('off');$('#joy').hidden=$('#swap').hidden=st.mode!='walk'}
 const sib=d=>{const i=ALL.findIndex(t=>t.id==(st.focus||st.want||st.last||ALL[ALL.length-1].id));return ALL[(i+d+ALL.length)%ALL.length].id};
 const nav=(d)=>{const id=sib(d);st.last=id;if(W?.dead)show(id);else goArt(id)};
 /* 開啟鑑賞：在原地翻開立體書，不離開展場 */
@@ -66,10 +66,13 @@ function callCat(src='btn'){
  }
  return true;
 }
+/* 換貓：記住訪客選的那一隻 */
+const CATS={light:['小光','用光點織成的琥珀貓'],ink:['墨墨','大眼睛的黑貓']};
+$('#swap').onclick=()=>{const id=W?.nextCat?.();if(!id)return;try{localStorage.setItem('cat',id)}catch{}snd.start();callCat('tap');hint(`換成${CATS[id][0]}，${CATS[id][1]}`)};
 $('#bs').onclick=()=>{$('#bs span').textContent=snd.next()};$('#bc').onclick=()=>callCat('btn');
 $('#bm').onclick=()=>sheet('map');$('#bl').onclick=()=>sheet('lst');$('#aslist').onclick=()=>sheet('lst');
 let ht;function hint(t,ms=5200){const h=$('#hint');h.textContent=t;h.hidden=false;h.style.opacity=1;clearTimeout(ht);ht=setTimeout(()=>{h.style.opacity=0;ht=setTimeout(()=>h.hidden=true,700)},ms)}
-function begin(){if(st.mode=='walk')return;st.mode='walk';const i=$('#intro');i.style.opacity=0;i.style.pointerEvents='none';setTimeout(()=>i.hidden=true,600);$('#hud').hidden=false;$('#joy').hidden=!!st.focus;snd.start();cv.focus({preventScroll:true})}
+function begin(){if(st.mode=='walk')return;st.mode='walk';const i=$('#intro');i.style.opacity=0;i.style.pointerEvents='none';setTimeout(()=>i.hidden=true,600);$('#hud').hidden=false;$('#joy').hidden=$('#swap').hidden=!!st.focus;snd.start();cv.focus({preventScroll:true})}
 const tip=()=>matchMedia('(pointer:coarse)').matches?'拖曳看四周，點地板跟著貓走，點作品細看':'拖曳看四周，WASD 或點地板走，點作品細看';
 $('#enter').onclick=()=>{begin();go(0,2.0,[0,9],()=>hint(tip()))};$('#stroll').onclick=()=>{begin();hint(tip())};
 /* ---------- 輸入 ---------- */
@@ -145,4 +148,4 @@ function dead(msg){W=W||{};W.dead=true;$('#ld').textContent=msg;$('#enter').hidd
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead('手機暫時沒有足夠的記憶體顯示 3D。重新整理可以再試一次，作品目錄也能看。');const i=$('#intro');i.hidden=false;i.style.opacity=1;i.style.pointerEvents='';$('#hud').hidden=true;hideCard();$('#hud').hidden=true});
 (async()=>{try{W=new World(cv,p=>{$('#ld').textContent=`山城點燈中 ${Math.round(p*92)}%`})}catch(e){console.error(e);return dead('這台裝置無法顯示 3D，四十件作品都收在目錄裡。')}
  try{await W.load();W.cur='street';update(.016,0);W.cam.updateMatrixWorld();await W.probes(()=>new Promise(r=>setTimeout(r)));}catch(e){console.error(e);return dead('畫廊沒有載入完成。檢查網路後重新整理，或先看作品目錄。')}
- ready=true;window.__g={W,st,snd,goArt,goZone,begin,update,go,callCat,setCatStyle:s=>W.setCatStyle?.(s)};$('#ld').hidden=true;$('#enter').disabled=$('#stroll').disabled=false;$('#fade').style.opacity=0;last=performance.now();const h=location.hash.slice(1);requestAnimationFrame(loop);if(W.arts[h]){begin();st.x=0;st.y=2;goArt(h)}else if(ZM[h]&&h!='street'){begin();goZone(h)}})();
+ {let id;try{id=localStorage.getItem('cat')}catch{}if(id=='ink')W.setCat(id)}ready=true;window.__g={W,st,snd,goArt,goZone,begin,update,go,callCat};$('#ld').hidden=true;$('#enter').disabled=$('#stroll').disabled=false;$('#fade').style.opacity=0;last=performance.now();const h=location.hash.slice(1);requestAnimationFrame(loop);if(W.arts[h]){begin();st.x=0;st.y=2;goArt(h)}else if(ZM[h]&&h!='street'){begin();goZone(h)}})();

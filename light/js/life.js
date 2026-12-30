@@ -1,6 +1,7 @@
 // 奇幻生物：光之貓、星光巨鯨、飛魚、紫斑蝶、天燈、螢火。全部由程式生成
 import * as T from 'three';
 import {lightCat} from './cat.js';
+import {inkCat} from './inkcat.js';
 import {walkable,nearest,path,los} from './nav.js';
 const V=(x,y,z=0)=>new T.Vector3(x,z,-y),R=(a=1,b=0)=>b+Math.random()*(a-b);
 const PV='attribute vec4 aS;uniform float t,h,k;varying vec3 c;varying float a;';
@@ -27,27 +28,12 @@ export function creatures(W,mobile){
   const hitbox=new T.Mesh(new T.SphereGeometry(.28,12,10),new T.MeshBasicMaterial({visible:false}));
   hitbox.position.set(.04,.26,0);hitbox.scale.set(1.25,1.1,.85);hitbox.userData={cat:true};catRoot.add(hitbox);W.catHitbox=hitbox;
 
-  // 原版點雲貓（透過 ?cat=legacy 或 W.setCatStyle('legacy') 切換對照）
-  let legacyCat=null;
-  const ensureLegacy=()=>{
-   if(legacyCat)return legacyCat;
-   const p=[],a=[];const add=(x,y,z,leg,ph,b=1)=>{p.push(x,y,z);a.push(leg,ph,Math.random(),b*Math.random()*.7)};
-   const blob=(n,cx,cy,cz,rx,ry,rz,leg=0,ph=0)=>{for(let i=0;i<n*q;i++){const u=R(1,-1),th=R(6.283),r=Math.sqrt(1-u*u);add(cx+rx*u,cy+ry*r*Math.sin(th),cz+rz*r*Math.cos(th),leg,ph)}};
-   blob(1000,0,.255,0,.20,.088,.082);blob(340,.13,.27,0,.09,.09,.08);blob(400,-.13,.255,0,.10,.095,.085);blob(700,.285,.40,0,.078,.070,.077);blob(170,.345,.376,0,.032,.026,.038);
-   for(const s of[-1,1])for(let i=0;i<120*q;i++){const u=Math.random(),v=R(1,-1);add(.27+v*(1-u)*.012,.455+u*.068,s*(.042+(1-u)*v*.024),0,0,1.4)}
-   for(const[x,z,ph]of[[.15,.045,0],[.15,-.045,3.14],[-.15,.045,3.14],[-.15,-.045,0]])for(let i=0;i<170*q;i++){const u=Math.random(),th=R(6.283),r=.026*(1-u*.35);add(x+Math.cos(th)*r+(u>.9?.018:0),.215-u*.21,z+Math.sin(th)*r,1+u,ph)}
-   for(let i=0;i<420*q;i++){const u=Math.random(),th=R(6.283),r=.017*(1-u*.4);add(-.22-u*.17+Math.cos(th)*r*.6,.295+u*u*.30+Math.sin(th)*r,Math.cos(th)*r,-u-.001,0,1.2)}
-   for(const s of[-1,1])for(let i=0;i<26;i++)add(.356+R(.004,-.004),.415+R(.008,-.008),s*(.032+R(.007,-.007)),-9,0,3);
-   legacyCat=points(p,a,`float lg=aS.x;if(lg>=1.){float u=lg-1.;float sw=sin(s*9.+aS.y);p.x+=sw*u*.085*w;p.y+=max(0.,cos(s*9.+aS.y))*u*.05*w;}
-    else if(lg<0.&&lg>-2.){float u=-lg;p.z+=sin(t*1.9-u*2.4)*u*.10;p.x+=cos(t*1.3-u*2.)*u*.03;}else if(p.x>.2){p.y+=sin(s*9.)*.006*w+sin(t*.9)*.004;p.z+=sin(t*.37)*.012;}
-    p.y+=sin(s*18.)*.006*w;p+=vec3(sin(t*2.+aS.z*50.),cos(t*1.7+aS.z*70.),sin(t*2.3+aS.z*30.))*.0035;bool eye=lg<-8.;c=eye?vec3(.35,1.5,1.1):mix(vec3(1.,.50,.12),vec3(1.,.86,.52),aS.z);a=(eye?1.6:.50+.5*pow(.5+.5*sin(t*(1.+aS.z*3.)+aS.z*60.),2.))*k;`,.0165);
-   legacyCat.visible=false;catRoot.add(legacyCat);return legacyCat;
-  };
-  let catStyle='new';
-  W.setCatStyle=style=>{catStyle=style==='legacy'?'legacy':'new';if(catStyle==='legacy')ensureLegacy();newCat.visible=catStyle!=='legacy';if(legacyCat)legacyCat.visible=catStyle==='legacy';return catStyle};
-  if(catStyle==='legacy')W.setCatStyle('legacy');
+  // 兩隻貓，訪客可以自己換；換的時候舊的散去、新的凝聚
+  const cats={light:newCat,ink:null},ids=['light','ink'];let cur='light';
+  W.setCat=id=>{if(!ids.includes(id))id='light';cats.ink??=id=='ink'?inkCat(W,q,H,state,RM):null;if(cats.ink&&!cats.ink.parent)catRoot.add(cats.ink);cur=id;for(const k of ids)if(cats[k])cats[k].visible=k==id;W.catBody=cats[id];state.fade=.02;state.mouthT=0;return id};
+  W.nextCat=()=>W.setCat(ids[(ids.indexOf(cur)+1)%ids.length]);
   W.scene.add(catRoot);W.cat=catRoot;hid.push(catRoot);
-  W.catMeow=(dur=.48,kind=0,amp=1)=>newCat.say(dur,amp);
+  W.catMeow=(dur=.48,kind=0,amp=1)=>cats[cur].say(dur,amp);
   W.catSetGlow=v=>{state.glow=v};
 
   // 發光腳印（僅在有活躍腳印時才上傳 GPU 緩衝）
@@ -122,11 +108,8 @@ export function creatures(W,mobile){
    if(anyPaw||pawDirty){pg.attributes.aA.needsUpdate=true;pawDirty=anyPaw}
 
    const t=W.time?.value||0;
-   newCat.live(dt,t,sp>.12);
+   cats[cur].live(dt,t,sp>.12);
    catRoot.position.copy(V(c.x,c.y,.01));catRoot.rotation.y=c.h;
-   if(legacyCat&&legacyCat.visible){
-    const u=legacyCat.material.uniforms;u.t.value=t;u.w.value=c.w;u.s.value=c.s;u.h.value=H()*1.55;u.k.value=c.glow*c.fade;
-   }
   };
  }
  /* 成群：飛魚、蝴蝶 */

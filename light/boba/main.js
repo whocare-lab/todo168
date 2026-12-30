@@ -3,7 +3,7 @@ const canvas=document.querySelector('canvas'), renderer=new T.WebGLRenderer({can
 renderer.toneMapping=T.ACESFilmicToneMapping
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(26,1,.05,100)
 const loader=new T.TextureLoader()
-const [night,syrup,stone]=await Promise.all(['night','syrup','stone'].map(n=>loader.loadAsync(n+'.webp')))
+const [night,syrup,stone]=await Promise.all(['day','syrup','stone'].map(n=>loader.loadAsync(n+'.webp')))
 night.colorSpace=T.SRGBColorSpace
 scene.background=night
 stone.wrapS=stone.wrapT=syrup.wrapS=T.RepeatWrapping
@@ -193,9 +193,9 @@ const floor=mesh(scene,new T.CircleGeometry(21,128),material(`
  vec2 p=W.xz;
  float d=length(p),g=texture2D(stone,p*.63).r;
  float ring=glow(d-.83-.09*g,.018);
- c=vec3(.021,.035,.057)*(.35+g)*(.3+smoothstep(.65,1.3,d));
- c+=vec3(.28,.077,.029)*glow(p.x+2.,.68)*pow(g,3.)+vec3(.14,.21,.32)*glow(p.x-1.6,.56)*pow(g,4.);
- c+=ring*vec3(.09,.10,.11)*g;
+ c=vec3(.62,.50,.36)*(.55+.75*g)*(.42+.58*smoothstep(.70,1.75,length(p-vec2(.28,-.10))));
+ c+=vec3(.30,.22,.12)*glow(p.x+1.4,.9)*g;
+ c+=ring*vec3(.16,.13,.10);
  a=(.76+.23*g)*(1.-smoothstep(1.,6.,d));
  `,true,T.DoubleSide),-1)
 floor.rotation.x=-PI/2
@@ -228,7 +228,7 @@ function relax(k,t){
 }
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
 function smooth(x,a=0,b=1){const u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
-const notes=['吸管｜一口的距離','封膜｜揭開之前，先聽見那一聲','奶蓋｜鹹與甜，在這裡和解','冰塊｜把夏天切成小塊','奶茶｜茶的骨，奶的膚','珍珠｜沉在最底下的，往往最值得等','杯子｜盛住這座山城的夜','黑糖｜沿著杯壁，慢慢寫下的虎紋']
+const notes=['吸管｜一口的距離','封膜｜揭開之前，先聽見那一聲','奶蓋｜鹹與甜，在這裡和解','冰塊｜把夏天切成小塊','奶茶｜茶的骨，奶的膚','珍珠｜沉在最底下的，往往最值得等','杯子｜盛住這座山城的光','黑糖｜沿著杯壁，慢慢寫下的虎紋']
 const range=document.querySelector('input'),aside=document.querySelector('aside')
 let macro=false
 let angle=0,pitch=.263,zoom=1,open=0,focus=-1,closeup=0,targetY=2,clock=0,push=0
