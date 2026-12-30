@@ -46,8 +46,8 @@ export class World{
     if(d.floor)this.floorMat(M,m);else(this.envMats[z]??=[]).push(M);
     if(m.startsWith('leaf')||m=='paperw')M.side=T.DoubleSide}
    return mats[k]=M};
-  {let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(SIGN.P.map(v=>v/1000),3));g.setIndex(SIGN.I);g=g.toNonIndexed();g.computeVertexNormals();
-   const M=new T.MeshStandardMaterial({color:'#ffd58c',roughness:.38,metalness:.2,emissive:'#e8a94e',emissiveIntensity:.5});(this.envMats.street??=[]).push(M);const me=new T.Mesh(g,M);me.name='door_sign';this.zone.street.add(me)}
+  {let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(SIGN.P.map(v=>v/2000),3));g.setIndex(SIGN.I);g=g.toNonIndexed();g.computeVertexNormals();
+   /* 正面亮金、側面暗銅，筆畫才分得開 */{const n=g.attributes.normal,c=new Float32Array(n.count*3);for(let i=0;i<n.count;i++){const f=n.getZ(i)>.7;c.set(f?[1,.70,.30]:[.10,.045,.015],i*3)}g.setAttribute('color',new T.BufferAttribute(c,3))}const M=new T.MeshBasicMaterial({vertexColors:true});const me=new T.Mesh(g,M);me.name='door_sign';this.zone.street.add(me)}
   this.clones=[];
   const D=await bin;const rd=(p,n,s)=>{const o=s==1?new Uint8Array(n):s==2?new Uint16Array(n):new Uint32Array(n),b=new Uint8Array(o.buffer);for(let k=0;k<s;k++)for(let i=0;i<n;i++)b[i*s+k]=D[p+k*n+i];return o};
   const un=(a,sg)=>{const o=sg?new Int8Array(a.length):a;let v=0;for(let i=0;i<a.length;i++){v+=a[i];o[i]=v}return o};

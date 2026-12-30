@@ -1,4 +1,4 @@
-import * as T from 'three';
+import {Book} from './book.js';import * as T from 'three';
 import {ZONES as Z,L,NAV} from './data.js';
 import {World,V,ZONES,PROBE} from './world.js';
 import {walkable,nearest,path} from './nav.js';
@@ -36,10 +36,13 @@ const cardW=()=>innerWidth>=760?400:innerHeight<=480&&innerWidth>=560?innerWidth
 function focus(id){st.focus=id;st.want=null;show(id);play(id);
  if(st.tour)st.next=performance.now()+9500}
 function leave(){if(st.focus||st.want){stopVid();st.focus=st.want=null;hideCard()}}
-function show(id){$('#room').style.opacity=0;$('#hint').hidden=true;const t=ALL.find(q=>q.id==id),c=$('#card'),q=s=>c.querySelector(s);q('small').textContent=`${t.cat.name}・第 ${t.n} 件`;q('h2').textContent=`〈${t.t}〉`;q('.med').textContent=t.med+'，2026';q('.txt').textContent=t.txt;q('.see').textContent=t.see;q('.nt').textContent=t.note;q('.nt').hidden=!t.note;$('#open').href=t.url;$('#post').hidden=!t.post;if(t.post)$('#post').href=t.post;c.scrollTop=0;c.classList.add('on');$('#hud').classList.add('off');$('#joy').hidden=true}
+function show(id){$('#room').style.opacity=0;$('#hint').hidden=true;const t=ALL.find(q=>q.id==id),c=$('#card'),q=s=>c.querySelector(s);q('small').textContent=`${t.cat.name}・第 ${t.n} 件`;q('h2').textContent=`〈${t.t}〉`;q('.med').textContent=t.med+'，2026';q('.txt').textContent=t.txt;q('.nt').textContent=t.note;q('.nt').hidden=!t.note;$('#open').dataset.id=id;$('#post').hidden=!t.post;if(t.post)$('#post').href=t.post;c.scrollTop=0;c.classList.add('on');$('#hud').classList.add('off');$('#joy').hidden=true}
 function hideCard(){$('#card').classList.remove('on');$('#hud').classList.remove('off');$('#joy').hidden=st.mode!='walk'}
 const sib=d=>{const i=ALL.findIndex(t=>t.id==(st.focus||st.want||st.last||ALL[ALL.length-1].id));return ALL[(i+d+ALL.length)%ALL.length].id};
 const nav=(d)=>{const id=sib(d);st.last=id;if(W?.dead)show(id);else goArt(id)};
+/* 開啟鑑賞：在原地翻開立體書，不離開展場 */
+const book=new Book(ALL,RM,{open(){stopTour();stopVid();snd.paw()},turn(){snd.paw()},close(id,from){snd.paw();if(id!=from){st.last=id;if(W?.dead)show(id);else goArt(id)}else if(!W?.dead&&st.focus==id)play(id)}});
+$('#open').onclick=()=>book.open($('#open').dataset.id);
 $('#pv').onclick=()=>{stopTour();nav(-1)};$('#nx').onclick=()=>{stopTour();nav(1)};$('#cx').onclick=()=>{stopTour();st.last=st.focus;leave();hideCard();cv.focus()};
 /* ---------- 走近時，畫會動 ---------- */
 let vid=null;function stopVid(){if(!vid)return;const{a,v,t}=vid;vid=null;v.pause();a.mesh.material.map=a.tex;v.removeAttribute('src');v.load();t.dispose()}
@@ -71,7 +74,7 @@ const tip=()=>matchMedia('(pointer:coarse)').matches?'拖曳看四周，點地�
 $('#enter').onclick=()=>{begin();go(0,2.0,[0,9],()=>hint(tip()))};$('#stroll').onclick=()=>{begin();hint(tip())};
 /* ---------- 輸入 ---------- */
 const keys={},ptr=new Map;let drag=null;
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='Escape'){if(document.querySelector('.sheet.on'))sheet(null);else $('#cx').click();return}if(st.mode!='walk'||document.querySelector('.sheet.on')||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(book.on){if(e.key=='Escape')book.close();else if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();book.turn(e.key=='ArrowRight'?1:-1)}return}if(e.key=='Escape'){if(document.querySelector('.sheet.on'))sheet(null);else $('#cx').click();return}if(st.mode!='walk'||document.querySelector('.sheet.on')||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();
  if(st.focus&&(k=='arrowright'||k=='arrowleft')){stopTour();nav(k=='arrowright'?1:-1);e.preventDefault();return}
  if('wasdqe'.includes(k)&&k.length==1||k.startsWith('arrow')){keys[k]=1;e.preventDefault()}});
 addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
@@ -135,7 +138,7 @@ export function update(dt,t){
  for(const id in W.arts){const h=W.arts[id].mesh.userData.hot;if(h)h.value=damp(h.value,id==st.focus?1:0,4,dt)}
  const m=W.mark.material;if(m.opacity>0){m.opacity=Math.max(0,m.opacity-dt*.8);W.mark.scale.setScalar(1.5-m.opacity*.5)}
  toolbox(dt,t);cat(dt);if(st.tour&&st.focus&&performance.now()>st.next)nav(1)}
-function loop(now){requestAnimationFrame(loop);if(document.hidden||W.dead){last=now;return}const raw=(now-last)/1000;last=now;const dt=Math.min(.05,Math.max(.001,raw));T0+=dt;update(dt,T0);W.render(dt);
+function loop(now){requestAnimationFrame(loop);if(document.hidden||W.dead||book.on){last=now;return}const raw=(now-last)/1000;last=now;const dt=Math.min(.05,Math.max(.001,raw));T0+=dt;update(dt,T0);W.render(dt);
  if(raw<.25){fps+=(1/Math.max(raw,.004)-fps)*.04;if(fps<33&&T0>4){if((slow+=raw)>2.5&&!window.__lock){slow=0;fps=50;if(W.pr>1){W.pr=Math.max(1,W.pr*.8);W.resize()}else W.noRefl=W.lite=true}}else slow=0}}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>W&&!W.dead&&ready&&W.resize(),120)});
 function dead(msg){W=W||{};W.dead=true;$('#ld').textContent=msg;$('#enter').hidden=$('#stroll').hidden=true;$('#fade').style.opacity=0;document.body.style.background='#0a0f1c url(tex/poster.jpg) center 20%/cover'}
