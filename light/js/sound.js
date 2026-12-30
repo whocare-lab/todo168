@@ -1,0 +1,22 @@
+// 展覽音樂：原創輕音樂；另一種模式播放山城歌聲（音量調低）。環境聲即時合成
+const SONGS=['sunset','water','cape'];
+export class Sound{constructor(){this.mode=0;this.i=Math.random()*3|0}
+ start(){if(this.c){this.c.resume?.();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=this.c=new A(),m=this.m=c.createGain();m.gain.value=.8;m.connect(c.destination);
+  const n=c.sampleRate,nb=(s,f)=>{const b=c.createBuffer(1,n*s,n),d=b.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v+=(Math.random()*2-1-v)*f;d[i]=v}return b};this.nb=nb(1,1);
+  const ir=c.createBuffer(2,n*2.8,n);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}this.rv=c.createConvolver();this.rv.buffer=ir;const rg=c.createGain();rg.gain.value=.55;this.rv.connect(rg).connect(m);
+  const bed=(f,cut)=>{const s=c.createBufferSource();s.buffer=nb(6,f);s.loop=true;const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=cut;const g=c.createGain();g.gain.value=0;s.connect(l).connect(g).connect(m);s.start();return g};this.sea=bed(.05,480);this.air=bed(.02,170);
+  const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=.11;this.wv=lg;lg.gain.value=0;lf.connect(lg).connect(this.sea.gain);lf.start();
+  this.el=new Audio();this.el.preload='auto';this.el.onended=()=>{this.i++;this.play()};this.mg=c.createGain();this.mg.gain.value=0;c.createMediaElementSource(this.el).connect(this.mg).connect(c.destination);
+  this.zone(this.z||'street');this.play();this.tick()}
+ play(){if(!this.c)return;const t=this.c.currentTime;if(this.mode==2){this.mg.gain.setTargetAtTime(0,t,.25);this.m.gain.setTargetAtTime(0,t,.25);setTimeout(()=>this.mode==2&&this.el.pause(),900);return}
+  const f=this.mode?`snd/${SONGS[this.i%3]}.mp3`:'snd/vein.mp3';this.el.loop=!this.mode;if(!this.el.src.endsWith(f)){this.mg.gain.cancelScheduledValues(t);this.mg.gain.setValueAtTime(0,t);this.el.src=f}
+  this.el.play().catch(()=>{});this.m.gain.setTargetAtTime(.8,t,.4);this.mg.gain.setTargetAtTime(this.mode?.42:.75,t+.1,1.4)}
+ next(){this.mode=(this.mode+1)%3;this.start();this.play();return['輕音樂','歌聲','靜音'][this.mode]}
+ zone(z){this.z=z;if(!this.c)return;const t=this.c.currentTime,s={street:.12,sea:.42,arcade:.05,vein:.03}[z]||.01;this.sea.gain.setTargetAtTime(s,t,1);this.wv.gain.setTargetAtTime(s*.55,t,1);this.air.gain.setTargetAtTime(z=='street'?.05:.32,t,1)}
+ tone(f,g,a,d,ty='sine',f2){if(!this.c||this.mode==2)return;const c=this.c,o=c.createOscillator(),q=c.createGain(),t=c.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d*.5);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(g,t+a);q.gain.exponentialRampToValueAtTime(1e-4,t+a+d);o.connect(q);q.connect(this.rv);q.connect(this.m);o.start(t);o.stop(t+a+d+.1)}
+ tick(){clearTimeout(this.tm);if(!document.hidden){if(this.z=='street'){if(Math.random()<.6)for(let i=0;i<5;i++)setTimeout(()=>this.tone(4300+Math.random()*260,.004,.012,.05),i*62)}else if(['mine','vein','sea','gorge','lantern'].includes(this.z)&&Math.random()<.7){const f=900+Math.random()*900;this.tone(f,.018,.004,.16,'sine',f*1.7)}}this.tm=setTimeout(()=>this.tick(),1400+Math.random()*2600)}
+ step(){if(!this.c||this.mode==2)return;const c=this.c,t=c.currentTime,s=c.createBufferSource();s.buffer=this.nb;const f=c.createBiquadFilter(),g=c.createGain();const w={hall:[1300,.05],arcade:[1400,.05],street:[1100,.045]}[this.z]||[700,.055];f.type='bandpass';f.frequency.value=w[0]*(.85+Math.random()*.3);g.gain.setValueAtTime(w[1],t);g.gain.exponentialRampToValueAtTime(1e-4,t+.09);s.connect(f).connect(g);g.connect(this.m);g.connect(this.rv);s.start(t,Math.random()*.8,.12)}
+ open(){[294,370,440,587,740].forEach((f,i)=>setTimeout(()=>this.tone(f,.03,.02,2.4,'triangle'),i*130))}
+ paw(){this.tone(420,.03,.01,.10,'sine',620)}
+ meow(){if(!this.c||this.mode==2)return;const c=this.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter(),p=.92+Math.random()*.2;o.type='sawtooth';for(const[a,b]of[[0,430],[.09,690],[.28,720],[.5,470]])a?o.frequency.linearRampToValueAtTime(b*p,t+a):o.frequency.setValueAtTime(b*p,t);f.type='bandpass';f.Q.value=2.2;for(const[a,b]of[[0,700],[.16,1900],[.5,850]])a?f.frequency.linearRampToValueAtTime(b,t+a):f.frequency.setValueAtTime(b,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.07);g.gain.setValueAtTime(.09,t+.28);g.gain.linearRampToValueAtTime(0,t+.52);o.connect(f).connect(g);g.connect(this.m);g.connect(this.rv);o.start(t);o.stop(t+.6)}
+}
