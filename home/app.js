@@ -312,6 +312,55 @@
     render(currentPos, tiltX, tiltY);
   }, { passive: true });
 
+  // Background songs: try at once; phones only allow sound after the first touch
+  const SONGS = ['sunset', 'water', 'cape'];
+  const soundBtn = document.getElementById('soundBtn');
+  const soundLabel = document.getElementById('soundLabel');
+  const song = new Audio();
+  song.preload = 'none';
+  let songIndex = 0;
+  let muted = false;
+  try { muted = localStorage.getItem('home-muted') === '1'; } catch { /* private mode */ }
+  const GESTURES = ['touchend', 'pointerup', 'click', 'keydown'];
+
+  function showSound() {
+    soundLabel.textContent = muted ? '開音樂' : (song.paused ? '播放' : '靜音');
+    soundBtn.setAttribute('aria-pressed', String(muted));
+    soundBtn.classList.toggle('is-off', muted);
+  }
+  function playSong() {
+    if (muted || document.hidden) return;
+    if (!song.src) song.src = `home/song-${SONGS[songIndex]}.mp3`;
+    song.play().catch(() => {}).finally(showSound);
+  }
+  function onGesture(e) {
+    if (soundBtn.contains(e.target) || (e.target.closest && e.target.closest('a'))) return;
+    if (song.paused) playSong();
+  }
+  song.addEventListener('playing', () => {
+    GESTURES.forEach((g) => window.removeEventListener(g, onGesture, true));
+    showSound();
+  });
+  song.addEventListener('ended', () => {
+    songIndex = (songIndex + 1) % SONGS.length;
+    song.src = `home/song-${SONGS[songIndex]}.mp3`;
+    playSong();
+  });
+  GESTURES.forEach((g) => window.addEventListener(g, onGesture, true));
+  soundBtn.addEventListener('click', () => {
+    if (!muted && song.paused) { playSong(); return; }
+    muted = !muted;
+    try { localStorage.setItem('home-muted', muted ? '1' : '0'); } catch { /* private mode */ }
+    if (muted) { song.pause(); showSound(); } else playSong();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) song.pause(); else playSong();
+  });
+  window.addEventListener('pagehide', () => song.pause());
+  window.addEventListener('pageshow', (e) => { if (e.persisted) playSong(); });
+  showSound();
+  playSong();
+
   // Business card
   const card = document.getElementById('card');
   document.getElementById('cardOpen').addEventListener('click', () => card.showModal());

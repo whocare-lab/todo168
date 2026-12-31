@@ -649,3 +649,8 @@ button.brand-row:focus-visible { outline: 2px solid var(--gold); outline-offset:
 #scene-jiufen.is-active .layer-char img { animation: swing 4.6s ease-in-out infinite alternate; }
 @keyframes swing { from { transform: rotate(-3.6deg); } to { transform: rotate(3.2deg); } }
 @media (prefers-reduced-motion: reduce) { #scene-jiufen.is-active .layer-char img { animation: none !important; } }
+
+/* 音樂開關 */
+.sound-btn { font: inherit; cursor: pointer; min-width: 74px; justify-content: center; }
+.sound-btn.is-off { opacity: .72; }
+.social-link { min-height: 36px; }
