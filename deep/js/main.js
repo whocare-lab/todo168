@@ -56,7 +56,10 @@ function fallback(){
  refresh=null;
  document.documentElement.classList.add('static');
 }
-cv.addEventListener('webglcontextlost',fallback);
+let revive;
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()});
+// 手機從背景回來時，瀏覽器常會把繪圖環境還回來，這時恢復 3D
+cv.addEventListener('webglcontextrestored',()=>revive?.());
 try{start()}catch(error){fallback();console.warn(error)}
 
 function start(){
@@ -86,8 +89,13 @@ function resize(){
  cam.fov=w<h?52:44;
  cam.updateProjectionMatrix();
  U.px.value=h*pr/(2*Math.tan(cam.fov*Math.PI/360));
- B.layout(wide,cam);
+ fit();
  sf.layout(w,h);
+}
+// 直式時，每顆氣泡依該站文字上緣的實際位置決定大小，任何語言都不壓字
+function fit(){
+ const k=innerHeight/height||1;
+ B.layout(wide,cam,height,[...$('#m').children].map(x=>(x.firstElementChild.offsetTop-x.offsetTop)*Math.min(1,k)));
 }
 function checkSize(){
  if(!stopped && (width!==cv.clientWidth||height!==cv.clientHeight))resize();
@@ -127,13 +135,14 @@ addEventListener('keydown',e=>{
  target.scrollIntoView({behavior:motion.matches?'auto':'smooth'});
 });
 
-let last=0,slow=0;
-function step(dt){
+let last=0,slow=0;const floor=mobile?1.1:.7;
+// real 為實際經過時間：畫面跑得慢時，捲動仍跟得上手指（Antigravity）
+function step(dt,real=dt){
  const calm=motion.matches;
  const want=station();
- if(calm){dt=0;s=want;look=lookT=0;pulse=9}
+ if(calm){dt=real=0;s=want;look=lookT=0;pulse=9}
  const t=U.t.value+=dt;
- s+=(want-s)*(1-Math.exp(-dt*3.4));look+=(lookT-look)*(1-Math.exp(-dt*4));pulse+=dt;U.pulse.value=pulse;
+ s+=(want-s)*(1-Math.exp(-real*3.8));if(Math.abs(want-s)<.002)s=want;look+=(lookT-look)*(1-Math.exp(-real*4));pulse+=dt;U.pulse.value=pulse;
  const y=depthAt(s),end=Math.max(0,Math.min(1,s-5));
  cam.position.set(Math.sin(t*.21)*.12,y+Math.sin(t*.5)*.07,0);cam.rotation.set(-.02-end*(wide?.13:.34)+Math.sin(t*.33)*.006-Math.max(0,1-Math.abs(s-.45)*3)*.22,look+(wide?end*.19:0),Math.sin(t*.27)*.006,'YXZ');
  U.cy.value=cam.position.y;U.end.value=end;
@@ -147,10 +156,11 @@ function step(dt){
 }
 function loop(now){
  if(stopped||document.hidden)return;
- const dt=Math.min(.05,(now-last)/1000||.016);
- // 跑不動時自動降低解析度
- if(now-last>34)slow++;else slow=Math.max(0,slow-.5);if(slow>50&&pr>.9){pr*=.85;slow=0;resize()}
- last=now;step(dt);frame=requestAnimationFrame(loop)
+ const ms=now-last,dt=Math.min(.05,ms/1000||.016),real=Math.min(.4,ms/1000||.016);
+ // 跑不動時自動降低解析度。門檻 42 毫秒，避開 iPhone 省電模式的每秒 30 張；手機最低 1.1，避免變糊
+ if(ms>42)slow+=Math.min(4,1+Math.floor((ms-42)/40));else slow=Math.max(0,slow-.5);
+ if(slow>30&&pr>floor){pr=Math.max(floor,pr*.84);slow=0;resize()}
+ last=now;step(dt,real);frame=requestAnimationFrame(loop)
 }
 let frame;
 function resume(){
@@ -163,9 +173,13 @@ document.addEventListener('visibilitychange',resume);
 addEventListener('pageshow',resume);
 refresh=()=>{
  pulse=0;
+ fit();
+ document.fonts?.ready.then(fit);
  glyphs();
  document.fonts?.load(lang==='zh'?'700 98px "Noto Serif TC"':'600 126px "Cormorant Garamond"',GLYPH[lang]).then(glyphs,()=>{});
 };
+const redo=refresh;
+revive=()=>{stopped=false;refresh=redo;document.documentElement.classList.remove('static');width=0;resize();redo();resume()};
 resize();
 refresh();
 pulse=9;

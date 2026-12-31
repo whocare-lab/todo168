@@ -60,7 +60,9 @@ export function bubbles(WORKS,DEPTH){const g=new T.Group(),L=new T.TextureLoader
    `varying vec3 n,v,o;uniform float t,cy;void main(){vec3 N=normalize(n),V=normalize(v);float f=1.-max(dot(N,V),0.);float th=f*5.+fb(o.xy*1.1+t*.06)*4.;vec3 ir=.5+.5*cos(th+vec3(0.,2.1,4.2));vec3 c=(ir*.55+vec3(.5,.75,.85)*.6)*pow(f,3.4)*1.0+ir*.035;
     float a=pow(max(dot(N,normalize(vec3(-.45,.72,.52))),0.),70.)*.9+pow(max(dot(N,normalize(vec3(.55,-.62,.5))),0.),36.)*.18;float ar=smoothstep(.05,.0,abs(length(N.xy-vec2(-.05,.0))-.86))*smoothstep(.35,.85,dot(normalize(N.xy+1e-4),normalize(vec2(-.6,.8))));gl_FragColor=vec4(c+vec3(1.,.98,.92)*(a+ar*.30),1.);}`,ADD));sh.renderOrder=6;
   b.add(d,sh);b.userData={i,m};g.add(b);all.push(b)});
- return{g,layout(w,cam){wide=w;const th=Math.tan(cam.fov*Math.PI/360),z=6.6,H=th*z,W=H*cam.aspect;for(const b of all){const s=w?Math.min(1.25,H*.62/R,W*.40/R):Math.min(W*.74/R,H*.40/R);b.scale.setScalar(s);b.userData.x=w?W*.46:0;b.userData.y=w?0:H*.47;b.position.z=-z}},
+ return{g,layout(w,cam,h,tops){wide=w;const th=Math.tan(cam.fov*Math.PI/360),z=6.6,H=th*z,W=H*cam.aspect,u=2*H/h;for(const b of all){b.position.z=-z;
+   if(w){b.scale.setScalar(Math.min(1.25,H*.62/R,W*.40/R));b.userData.x=W*.46;b.userData.y=0;continue}
+   const top=16,free=Math.max(90,tops[b.userData.i]-top-22),d=Math.min(free,W*.74*2/u);b.scale.setScalar(d*u/2/R);b.userData.x=0;b.userData.y=H-(top+free/2)*u-.13}},
   tick(t,s,cam){for(const b of all){const{i,x,y}=b.userData;b.visible=Math.abs(s-i)<1.15;b.position.x=x+Math.sin(t*.4+i*2)*.06;b.position.y=DEPTH[i]+y+Math.sin(t*.55+i)*.07+(s-i)*1.5;b.rotation.y=Math.atan2(-b.position.x,6.6)*.35}}}}
 /* 海雪與小氣泡 */
 export function snow(mobile){const N=mobile?900:1600,p=new Float32Array(N*3),a=[];for(let i=0;i<N;i++){a.push(rnd(),rnd(),rnd(),rnd())}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('a',new T.Float32BufferAttribute(a,4));
