@@ -3,8 +3,8 @@
 
   const SCENES = [
     {
-      id: 'moon',
-      label: '月亮',
+      id: 'plane',
+      label: '紙飛機',
       ctaText: '看展覽',
       href: '/light/',
       external: false,
@@ -25,6 +25,14 @@
       href: 'https://vocus.cc/user/@iiStone',
       external: true,
       themeColor: '#9bc0d6',
+    },
+    {
+      id: 'maple',
+      label: '楓樹鞦韆',
+      ctaText: '看 Threads',
+      href: 'https://www.threads.com/@iistone_1',
+      external: true,
+      themeColor: '#7a4a2a',
     },
   ];
 
@@ -53,7 +61,7 @@
     render(currentPos, 0, 0);
   });
 
-  // Continuous scene position: 0 = Moon, 1 = Roof, 2 = Jiufen
+  // Continuous scene position: 0 = Plane, 1 = Roof, 2 = Jiufen, 3 = Maple
   let activeIndex = 0;
   let currentPos = 0;
   let targetPos = 0;
@@ -207,7 +215,7 @@
     scheduleTick();
   }
 
-  // Expose helper for deep links (?scene=0|1|2 or #moon|#roof|#jiufen)
+  // Expose helper for deep links (?scene=0|1|2|3 or #plane|#roof|#jiufen|#maple)
   function readInitialScene() {
     const params = new URLSearchParams(window.location.search);
     const q = params.get('scene');

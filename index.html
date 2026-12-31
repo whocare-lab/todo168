@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
-  <link rel="stylesheet" href="home/style.css?v=5">
+  <link rel="stylesheet" href="home/style.css?v=6">
 </head>
 <body>
   <main class="stage" id="stage" data-scene="0">
@@ -45,21 +45,18 @@
     <!-- 3 Full-Screen Layered Parallax Scenes -->
     <div class="scenes-track" id="scenesTrack" role="region" aria-roledescription="carousel" aria-label="童話風景切換，左右滑動或點選下方按鈕">
 
-      <!-- Scene 1: 月亮 → 看展覽 -->
-      <section class="scene is-active" id="scene-moon" aria-label="月亮風景：看展覽">
-        <img class="scene-backdrop" src="home/s1-sky.webp" alt="" aria-hidden="true" decoding="async">
+      <!-- Scene 1: 紙飛機 → 看展覽 -->
+      <section class="scene is-active" id="scene-plane" aria-label="紙飛機風景：看展覽">
+        <img class="scene-backdrop" src="home/plane-bg.webp?v=6" alt="" aria-hidden="true" decoding="async">
         <div class="scene-frame">
           <div class="layer layer-sky" data-layer="sky">
-            <img src="home/s1-sky.webp" alt="" decoding="async" fetchpriority="high">
-          </div>
-          <div class="layer layer-mid" data-layer="mid">
-            <img src="home/s1-mid.webp?v=5" alt="星空下的金黃彎月與小鎮" decoding="async" fetchpriority="high">
+            <img src="home/plane-bg.webp?v=6" alt="滿月下的童話小鎮" decoding="async" fetchpriority="high">
           </div>
           <div class="layer layer-char" data-layer="char">
-            <img src="home/s1-char.webp?v=5" alt="坐在月亮上微笑的人物" decoding="async" fetchpriority="high">
+            <img src="home/plane-char.webp?v=6" alt="坐著紙飛機揮手的人物" decoding="async" fetchpriority="high">
           </div>
           <div class="layer layer-fg" data-layer="fg">
-            <img src="home/s1-fg.webp" alt="" aria-hidden="true" decoding="async">
+            <img src="home/plane-fg.webp?v=6" alt="" aria-hidden="true" decoding="async">
           </div>
         </div>
       </section>
@@ -101,6 +98,22 @@
           </div>
         </div>
       </section>
+
+      <!-- Scene 4: 楓樹鞦韆 → Threads -->
+      <section class="scene" id="scene-maple" aria-label="楓樹鞦韆風景：看 Threads" aria-hidden="true">
+        <img class="scene-backdrop" src="home/swing-bg.webp?v=6" alt="" aria-hidden="true" decoding="async" loading="lazy">
+        <div class="scene-frame">
+          <div class="layer layer-sky" data-layer="sky">
+            <img src="home/swing-bg.webp?v=6" alt="月光下的楓樹與小鎮" decoding="async" loading="lazy">
+          </div>
+          <div class="layer layer-char" data-layer="sky">
+            <img src="home/swing-char.webp?v=6" alt="在楓樹下盪鞦韆的人物" decoding="async" loading="lazy">
+          </div>
+          <div class="layer layer-fg" data-layer="fg">
+            <img src="home/swing-fg.webp?v=6" alt="" aria-hidden="true" decoding="async" loading="lazy">
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- Side Navigation Arrows -->
@@ -121,9 +134,10 @@
       </div>
 
       <div class="scene-tabs" role="tablist" aria-label="選擇風景">
-        <button type="button" class="scene-tab" role="tab" aria-selected="true" aria-controls="scene-moon">月亮 · 看展覽</button>
-        <button type="button" class="scene-tab" role="tab" aria-selected="false" aria-controls="scene-roof">屋頂 · 用工具</button>
-        <button type="button" class="scene-tab" role="tab" aria-selected="false" aria-controls="scene-jiufen">九份 · 讀文章</button>
+        <button type="button" class="scene-tab" role="tab" aria-selected="true" aria-controls="scene-plane">看展覽</button>
+        <button type="button" class="scene-tab" role="tab" aria-selected="false" aria-controls="scene-roof">用工具</button>
+        <button type="button" class="scene-tab" role="tab" aria-selected="false" aria-controls="scene-jiufen">讀文章</button>
+        <button type="button" class="scene-tab" role="tab" aria-selected="false" aria-controls="scene-maple">Threads</button>
       </div>
 
       <footer class="site-footer" aria-label="社群連結">
@@ -153,6 +167,6 @@
     </div>
   </dialog>
 
-  <script src="home/app.js?v=5" defer></script>
+  <script src="home/app.js?v=6" defer></script>
 </body>
 </html>

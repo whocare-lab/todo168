@@ -654,3 +654,16 @@ button.brand-row:focus-visible { outline: 2px solid var(--gold); outline-offset:
 .sound-btn { font: inherit; cursor: pointer; min-width: 74px; justify-content: center; }
 .sound-btn.is-off { opacity: .72; }
 .social-link { min-height: 36px; }
+
+/* 第一景：紙飛機飄飛 */
+#scene-plane .layer-char img { transform-origin: 55% 55%; }
+#scene-plane.is-active .layer-char img { animation: glide 6.5s ease-in-out infinite; }
+@keyframes glide { 0%, 100% { transform: translate3d(0, 3px, 0) rotate(-.6deg); } 50% { transform: translate3d(3px, -9px, 0) rotate(1.1deg); } }
+/* 第四景：楓樹鞦韆，繩頭固定在樹枝上（以繩結高度為軸） */
+.stage[data-scene="3"] { background: #7a4a2a; }
+.stage[data-scene="3"] .cta-btn { background: linear-gradient(135deg, #b9542b 0%, #8c3a1c 100%); }
+#scene-maple .layer-char img { transform-origin: 63% 19%; }
+#scene-maple.is-active .layer-char img { animation: sway-rope 4.4s ease-in-out infinite alternate; }
+@keyframes sway-rope { from { transform: skewX(-3deg); } to { transform: skewX(3deg); } }
+@media (prefers-reduced-motion: reduce) { #scene-plane.is-active .layer-char img, #scene-maple.is-active .layer-char img { animation: none !important; } }
+#scene-plane .layer img { object-position: 100% center; }
