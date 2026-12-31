@@ -689,3 +689,22 @@ button.brand-row:focus-visible { outline: 2px solid var(--gold); outline-offset:
   .site-header { align-items: flex-start; right: auto; padding: 24px; }
   .readability-top { height: 120px; opacity: .55; }
 }
+
+/* ====== 進場的信 ====== */
+.welcome { position: fixed; inset: 0; z-index: 60; overflow-y: auto; display: grid; padding: calc(20px + var(--safe-top)) 24px calc(20px + var(--safe-bottom)); background: rgba(16, 21, 40, .89); cursor: pointer; transition: opacity .9s ease; }
+.welcome[hidden] { display: none; }
+.welcome.is-leaving { opacity: 0; pointer-events: none; }
+.letter { margin: auto; max-width: 430px; text-align: center; font-family: var(--font-serif); font-weight: 700; font-size: 18px; line-height: 1.8; color: #fff6e2; transition: transform .9s ease; }
+.is-leaving .letter { transform: scale(1.06); }
+.letter img { display: block; width: 132px; height: 132px; margin: 0 auto 16px; border-radius: 50%; object-fit: cover; -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); mask-image: radial-gradient(circle, #000 52%, transparent 71%); animation: breathe 3.6s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.07); filter: brightness(1.16); } }
+.letter p + p { margin-top: 10px; }
+.letter p:nth-of-type(3) { color: #f6d86f; }
+.letter .sign { margin-top: 12px; font-size: 16px; }
+.letter button { margin-top: 20px; padding: 14px 34px; border: 0; border-radius: 999px; background: #f6d86f; color: #2a211c; font: 900 18px var(--font-serif); letter-spacing: .1em; cursor: pointer; }
+.letter button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.card-letter { margin: 0 0 20px; padding: 16px 0; border-top: 1px solid #cfc8b8; border-bottom: 1px solid #cfc8b8; font-family: var(--font-serif); font-size: 15px; line-height: 1.75; }
+.card-letter p + p { margin-top: 6px; }
+.card { scrollbar-width: thin; }
+@media (max-height: 480px) and (orientation: landscape) { .letter { max-width: 620px; font-size: 16px; line-height: 1.6; } .letter img { width: 72px; height: 72px; margin-bottom: 6px; } .letter p + p { margin-top: 4px; } .letter br { display: none; } .letter button { margin-top: 10px; padding: 10px 28px; } }
+@media (prefers-reduced-motion: reduce) { .letter img { animation: none; } .welcome, .letter { transition: none; } }

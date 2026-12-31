@@ -306,7 +306,7 @@
 
   // Keyboard navigation
   window.addEventListener('keydown', (e) => {
-    if (card.open) return;
+    if (card.open || !welcome.hidden) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       goTo(activeIndex - 1);
@@ -321,14 +321,13 @@
   }, { passive: true });
 
   // Background songs: try at once; phones only allow sound after the first touch
-  const SONGS = ['sunset', 'water', 'cape'];
+  const SONGS = ['fly', 'sunset', 'lamp', 'cape', 'water'];
   const soundBtn = document.getElementById('soundBtn');
   const soundLabel = document.getElementById('soundLabel');
   const song = new Audio();
   song.preload = 'none';
   let songIndex = 0;
-  let muted = false;
-  try { muted = localStorage.getItem('home-muted') === '1'; } catch { /* private mode */ }
+  let muted = false; // every visit starts with music
   const GESTURES = ['touchend', 'pointerup', 'click', 'keydown'];
 
   function showSound() {
@@ -358,7 +357,6 @@
   soundBtn.addEventListener('click', () => {
     if (!muted && song.paused) { playSong(); return; }
     muted = !muted;
-    try { localStorage.setItem('home-muted', muted ? '1' : '0'); } catch { /* private mode */ }
     if (muted) { song.pause(); showSound(); } else playSong();
   });
   document.addEventListener('visibilitychange', () => {
@@ -368,6 +366,27 @@
   window.addEventListener('pageshow', (e) => { if (e.persisted) playSong(); });
   showSound();
   playSong();
+
+  // Welcome letter: once per visit; lighting it also starts the song
+  const welcome = document.getElementById('welcome');
+  const enter = document.getElementById('enter');
+  let greeted = false;
+  try { greeted = sessionStorage.getItem('greeted') === '1'; } catch { /* private mode */ }
+  if (!greeted) {
+    welcome.hidden = false;
+    stage.inert = true;
+    enter.focus({ preventScroll: true });
+    const leave = () => {
+      if (welcome.classList.contains('is-leaving')) return;
+      try { sessionStorage.setItem('greeted', '1'); } catch { /* private mode */ }
+      stage.inert = false;
+      playSong();
+      welcome.classList.add('is-leaving');
+      setTimeout(() => { welcome.hidden = true; }, reduceMotion ? 0 : 900);
+    };
+    welcome.addEventListener('click', leave);
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') leave(); });
+  }
 
   // Business card
   const card = document.getElementById('card');

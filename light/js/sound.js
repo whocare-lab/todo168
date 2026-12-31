@@ -1,6 +1,6 @@
 // 展覽音樂：原創輕音樂；另一種模式播放山城歌聲（音量調低）。環境聲即時合成
-const SONGS=['sunset','water','cape'];
-export class Sound{constructor(){this.mode=1;this.i=Math.random()*3|0;this._lastMeow=0;this._meowUntil=0;this._lastKind=-1;this._meowNodes=[]}
+const SONGS=['fly','sunset','water','cape'];
+export class Sound{constructor(){this.mode=1;this.i=0;this._lastMeow=0;this._meowUntil=0;this._lastKind=-1;this._meowNodes=[]}
  start(){if(this.c){if(this.c.state==='suspended')this.c.resume?.().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=this.c=new A(),comp=this.comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=4;comp.attack.value=.005;comp.release.value=.15;comp.connect(c.destination);const m=this.m=c.createGain();m.gain.value=.8;m.connect(comp);
   const n=c.sampleRate,nb=(s,f)=>{const b=c.createBuffer(1,n*s,n),d=b.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v+=(Math.random()*2-1-v)*f;d[i]=v}return b};this.nb=nb(1,1);
   const ir=c.createBuffer(2,n*2.8,n);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}this.rv=c.createConvolver();this.rv.buffer=ir;const rg=c.createGain();rg.gain.value=.55;this.rv.connect(rg).connect(m);
@@ -9,7 +9,7 @@ export class Sound{constructor(){this.mode=1;this.i=Math.random()*3|0;this._last
   this.el=new Audio();this.el.preload='auto';this.el.onended=()=>{this.i++;this.play()};this.mg=c.createGain();this.mg.gain.value=0;c.createMediaElementSource(this.el).connect(this.mg).connect(comp);
   this.zone(this.z||'street');this.play();this.tick()}
  play(){if(!this.c)return;const t=this.c.currentTime;if(this.mode==2){this.mg.gain.setTargetAtTime(0,t,.25);this.m.gain.setTargetAtTime(0,t,.25);setTimeout(()=>this.mode==2&&this.el.pause(),900);return}
-  const f=this.mode?`snd/${SONGS[this.i%3]}.mp3`:'snd/vein.mp3';this.el.loop=!this.mode;if(!this.el.src.endsWith(f)){this.mg.gain.cancelScheduledValues(t);this.mg.gain.setValueAtTime(0,t);this.el.src=f}
+  const f=this.mode?`snd/${SONGS[this.i%4]}.mp3`:'snd/vein.mp3';this.el.loop=!this.mode;if(!this.el.src.endsWith(f)){this.mg.gain.cancelScheduledValues(t);this.mg.gain.setValueAtTime(0,t);this.el.src=f}
   this.el.play().catch(()=>{});this.m.gain.setTargetAtTime(.8,t,.4);this.mg.gain.setTargetAtTime(this.mode?.42:.75,t+.1,1.4)}
  next(){this.mode=[2,0,1][this.mode];this.start();this.play();return['輕音樂','歌聲','靜音'][this.mode]}
  zone(z){this.z=z;if(!this.c)return;const t=this.c.currentTime,s={street:.12,sea:.42,arcade:.05,vein:.03}[z]||.01;this.sea.gain.setTargetAtTime(s,t,1);this.wv.gain.setTargetAtTime(s*.55,t,1);this.air.gain.setTargetAtTime(z=='street'?.05:.32,t,1)}
