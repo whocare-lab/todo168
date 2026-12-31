@@ -326,7 +326,17 @@
   const soundLabel = document.getElementById('soundLabel');
   const song = new Audio();
   song.preload = 'none';
+  // Random order, never the song that opened the last visit
+  let lastSong = '';
+  try { lastSong = localStorage.getItem('home-last-song') || ''; } catch { /* private mode */ }
+  const shuffle = (avoid) => {
+    const a = SONGS.map((n) => [Math.random(), n]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    if (a[0] === avoid) a.push(a.shift());
+    return a;
+  };
+  let queue = shuffle(lastSong);
   let songIndex = 0;
+  try { localStorage.setItem('home-last-song', queue[0]); } catch { /* private mode */ }
   let muted = false; // every visit starts with music
   const GESTURES = ['touchend', 'pointerup', 'click', 'keydown'];
 
@@ -337,7 +347,7 @@
   }
   function playSong() {
     if (muted || document.hidden) return;
-    if (!song.src) song.src = `home/song-${SONGS[songIndex]}.mp3`;
+    if (!song.src) song.src = `home/song-${queue[songIndex]}.mp3`;
     song.play().catch(() => {}).finally(showSound);
   }
   function onGesture(e) {
@@ -349,8 +359,9 @@
     showSound();
   });
   song.addEventListener('ended', () => {
-    songIndex = (songIndex + 1) % SONGS.length;
-    song.src = `home/song-${SONGS[songIndex]}.mp3`;
+    songIndex += 1;
+    if (songIndex >= queue.length) { queue = shuffle(queue[queue.length - 1]); songIndex = 0; }
+    song.src = `home/song-${queue[songIndex]}.mp3`;
     playSong();
   });
   GESTURES.forEach((g) => window.addEventListener(g, onGesture, true));
