@@ -8,7 +8,7 @@ export const ZONES=Z.map(z=>z.id);
 // 每一區看得到哪些鄰區（洞穴彎曲，視線自然被擋住）
 const SEE={street:['hall','mine'],hall:['street','mine','lantern'],mine:['hall','vein'],vein:['mine','sea'],sea:['vein','arcade','gorge'],arcade:['sea','gorge'],gorge:['arcade','lantern'],lantern:['gorge','hall']},SKY=new Set(['street','sea','gorge','lantern']);
 export const PROBE={street:[0,-4,2.4],hall:[1.8,4,2.4],mine:[-1.2,18.6,1.8],vein:[-13,28,2.4],sea:[-31,36.6,2.4],arcade:[-2,42,2.2],gorge:[19.6,31,2.6],lantern:[17.5,14,2.6]};
-const mobile=matchMedia('(pointer:coarse)').matches;
+const mobile=matchMedia('(pointer:coarse)').matches,LITE=mobile?'m/':'';   // 手機用較小的材質，進場快很多
 export class World{
  constructor(canvas,onProgress){
   this.r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});
@@ -25,11 +25,16 @@ export class World{
   t.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());
   const im=new Image();im.decoding='async';im.src=url;this.total+=1;
   this.jobs.push(new Promise((ok)=>{im.onload=()=>{t.image=im;t.needsUpdate=true;this.tick(1);ok()};im.onerror=()=>{this.tick(1);ok()}}));return t}
+ /* 作品圖：先進場，圖在背後依走到的順序補上 */
+ later(url,room){const t=new T.Texture();t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());(this.queue??=[]).push({url,room,t});return t}
+ async hang(){const q=this.queue||[],one=j=>new Promise(ok=>{const im=new Image();im.decoding='async';im.onload=()=>{j.t.image=im;j.t.needsUpdate=true;ok()};im.onerror=()=>{if(j.re)return ok();j.re=1;setTimeout(()=>im.src=j.url+'?r=1',1500)};im.src=j.url});
+  const next=()=>{if(!q.length)return null;const v=this.vis,k=v?q.findIndex(j=>j.room==this.cur):-1,n=k<0&&v?q.findIndex(j=>v.has(j.room)):k;return q.splice(n<0?0:n,1)[0]};
+  await Promise.all([0,1,2,3].map(async()=>{for(let j;j=next();)await one(j)}))}
  async load(){
   this.total=6;this.jobs=[];const tx=this.tx;
-  for(const n of ['walnut','marble','concrete','brick','setts','linen','plaster','rock','hex','cement','majolica']){tx[n]={c:this.img(`tex/${n}_c.webp`,1),n:this.img(`tex/${n}_n.webp`)};if(n!='linen'&&n!='plaster')tx[n].r=this.img(`tex/${n}_r.webp`)}
-  const lm={};for(const k in LM){lm[k]=this.img(`lm/${k}.webp`,1,false);lm[k].channel=1;lm[k].generateMipmaps=false;lm[k].minFilter=T.LinearFilter}
-  this.labels=this.img('tex/labels.webp',1,false);
+  for(const n of ['walnut','marble','concrete','brick','setts','linen','plaster','rock','hex','cement','majolica']){tx[n]={c:this.img(`tex/${LITE}${n}_c.webp`,1),n:this.img(`tex/${LITE}${n}_n.webp`)};if(n!='linen'&&n!='plaster')tx[n].r=this.img(`tex/${LITE}${n}_r.webp`)}
+  const lm={};for(const k in LM){lm[k]=this.img(`lm/${LITE}${k}.webp`,1,false);lm[k].channel=1;lm[k].generateMipmaps=false;lm[k].minFilter=T.LinearFilter}
+  this.labels=this.img(`tex/${LITE}labels.webp`,1,false);
   this.reflU={tRefl:{value:null},uRes:{value:new T.Vector2(1,1)},uT:this.time};
   const bin=import('./model.js').then(m=>{const a=atob(m.default),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);const d=unzlibSync(u);this.tick(6);return d});
   this.pieces={};this.doors={};const mats={},cl={};
@@ -71,7 +76,7 @@ export class World{
   this.tb=new T.Group();this.tb.position.copy(V(...L.tb0));for(const k in this.pieces)this.tb.add(this.pieces[k]);this.zone.hall.add(this.tb);
   // 作品
   let i=0;
-  for(const c of Z)for(const t of c.works){const a=L.arts.find(q=>q.id==t.id),n=V(a.nx,a.ny);const tex=this.img(`art/${t.id}.webp`,1,false);tex.flipY=true;
+  for(const c of Z)for(const t of c.works){const a=L.arts.find(q=>q.id==t.id),n=V(a.nx,a.ny);const tex=this.later(`art/${t.id}.webp`,a.room);tex.flipY=true;
    const me=new T.Mesh(new T.PlaneGeometry(a.w,a.h),new T.MeshBasicMaterial({map:tex}));me.position.copy(V(a.x,a.y,a.z)).addScaledVector(n,a.off+.012);me.rotation.y=Math.atan2(n.x,n.z);me.userData.art=t.id;
    me.material.onBeforeCompile=s=>{s.uniforms.uHot=me.userData.hot={value:0};s.fragmentShader='uniform float uHot;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n vec2 q=vMapUv-vec2(.5,.62);diffuseColor.rgb*=mix(1.13-dot(q,q)*.62,1.04,uHot)*vec3(1.02,.99,.95);')};
    this.zone[a.room].add(me);this.arts[t.id]={...a,t,c,mesh:me,tex,n};
