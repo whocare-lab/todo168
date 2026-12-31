@@ -1,49 +1,141 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>石頭哥｜今天，想去哪裡？</title>
-<meta name="description" content="走進〈枕著光飛翔〉看一場 3D 展覽，或打開石頭哥工具箱，找一個用得到的免費工具。">
-<link rel="canonical" href="https://todo168.org/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="石頭哥｜今天，想去哪裡？">
-<meta property="og:description" content="看一場 3D 展覽，或找一個用得到的免費工具。">
-<meta property="og:url" content="https://todo168.org/">
-<meta property="og:image" content="https://todo168.org/home/cover.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#a9c4d6">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap">
-<style>
-*{box-sizing:border-box;margin:0}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;background:#b7cbd6;color:#1f3445;font:17px/1.6 "PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
-.view{position:fixed;inset:0;z-index:-1;overflow:hidden}.view img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;display:block;animation:in 26s ease-out both}
-@keyframes in{from{transform:scale(1.09)}to{transform:none}}
-header{padding:calc(5vh + env(safe-area-inset-top)) 22px 0;text-align:center}
-header p{font-weight:700;letter-spacing:.14em}
-h1{font:900 clamp(34px,6vw,74px)/1.25 "Noto Serif TC","Songti TC",serif;letter-spacing:.03em;text-wrap:balance}
-main{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:24px;width:min(980px,100%);margin-inline:auto;padding:28px 24px calc(5vh + env(safe-area-inset-bottom))}
-a{display:flex;flex-direction:column;background:#fff8ea;color:inherit;text-decoration:none;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px #14283866;transition:transform .25s ease-out,box-shadow .25s}
-a img{width:100%;height:clamp(110px,24vh,220px);object-fit:cover;display:block}
-a div{padding:14px 20px 18px}
-a b{display:block;font:900 25px/1.35 "Noto Serif TC","Songti TC",serif}
-a span{display:block;color:#4a5b66;text-wrap:balance}
-a em{display:inline-block;margin-top:10px;padding:8px 20px;border-radius:22px;background:#b5432b;color:#fff;font-style:normal;font-weight:700}
-a+a em{background:#24506b}
-a:hover{transform:translateY(-6px);box-shadow:0 22px 44px #14283880}a:active{transform:scale(.985)}
-a:focus-visible{outline:4px solid #b5432b;outline-offset:4px}
-@media(max-width:640px){main{grid-template-columns:1fr;gap:14px;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}a{flex-direction:row;align-items:stretch}a img{width:36%;height:auto;min-height:140px}a div{flex:1;padding:14px 16px}a b{font-size:21px}a span{font-size:15.5px;line-height:1.5}}
-@media(max-height:480px) and (min-width:641px){header{padding-top:12px}h1{font-size:30px}main{padding-block:12px}a{flex-direction:row}a img{width:38%;height:auto}a b{font-size:19px}a span{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.view img{animation:none}a{transition:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>石頭哥｜枕著光飛翔</title>
+  <meta name="description" content="每個人心中都有一道光；點亮它，人自然會前進。看展覽、用工具、讀文章，走進石頭哥的童話風景。">
+  <link rel="canonical" href="https://todo168.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="石頭哥｜枕著光飛翔">
+  <meta property="og:description" content="每個人心中都有一道光；點亮它，人自然會前進。">
+  <meta property="og:url" content="https://todo168.org/">
+  <meta property="og:image" content="https://todo168.org/home/cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#26314c">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2326314c'/><path d='M38 14a18 18 0 1 0 12 31 15 15 0 1 1-12-31z' fill='%23f6d379'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+  <link rel="stylesheet" href="home/style.css">
 </head>
 <body>
-<picture class="view"><source media="(max-aspect-ratio:3/4)" srcset="home/day-m.webp"><img src="home/day.webp" alt="" fetchpriority="high"></picture>
-<header><p>石頭哥</p><h1>今天，想去哪裡？</h1></header>
-<main>
-<a href="light/"><img src="home/show.webp" alt=""><div><b>枕著光飛翔</b><span>跟著一隻貓，走進山裡的 3D 展覽</span><em>看展覽</em></div></a>
-<a href="https://whocare-lab.github.io/animation-lab/toolbox/"><img src="home/tools.webp" alt=""><div><b>石頭哥工具箱</b><span>旅行、論文、做影片，打開就能用</span><em>用工具</em></div></a>
-</main>
+  <main class="stage" id="stage" data-scene="0">
+    <!-- Top & Bottom soft readability gradients -->
+    <div class="readability-top" aria-hidden="true"></div>
+    <div class="readability-bottom" aria-hidden="true"></div>
+
+    <!-- Top Header: Avatar + Name + Title + Quote -->
+    <header class="site-header">
+      <div class="header-card">
+        <div class="brand-row">
+          <div class="avatar-wrap">
+            <img src="home/avatar.webp" alt="石頭哥頭像" width="192" height="192" decoding="async" fetchpriority="high">
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">石頭哥</span>
+            <h1 class="brand-title">枕著光飛翔</h1>
+          </div>
+        </div>
+        <p class="brand-quote">「每個人心中都有一道光；點亮它，人自然會前進。」</p>
+      </div>
+    </header>
+
+    <!-- 3 Full-Screen Layered Parallax Scenes -->
+    <div class="scenes-track" id="scenesTrack" role="region" aria-roledescription="carousel" aria-label="童話風景切換，左右滑動或點選下方按鈕">
+
+      <!-- Scene 1: 月亮 → 看展覽 -->
+      <section class="scene is-active" id="scene-moon" aria-label="月亮風景：看展覽">
+        <img class="scene-backdrop" src="home/s1-sky.webp" alt="" aria-hidden="true" decoding="async">
+        <div class="scene-frame">
+          <div class="layer layer-sky" data-layer="sky">
+            <img src="home/s1-sky.webp" alt="" decoding="async" fetchpriority="high">
+          </div>
+          <div class="layer layer-mid" data-layer="mid">
+            <img src="home/s1-mid.webp" alt="星空下的金黃彎月與小鎮" decoding="async" fetchpriority="high">
+          </div>
+          <div class="layer layer-char" data-layer="char">
+            <img src="home/s1-char.webp" alt="坐在月亮上微笑的人物" decoding="async" fetchpriority="high">
+          </div>
+          <div class="layer layer-fg" data-layer="fg">
+            <img src="home/s1-fg.webp" alt="" aria-hidden="true" decoding="async">
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 2: 屋頂 → 用工具 -->
+      <section class="scene" id="scene-roof" aria-label="屋頂風景：用工具" aria-hidden="true">
+        <img class="scene-backdrop" src="home/s2-sky.webp" alt="" aria-hidden="true" decoding="async">
+        <div class="scene-frame">
+          <div class="layer layer-sky" data-layer="sky">
+            <img src="home/s2-sky.webp" alt="" decoding="async">
+          </div>
+          <div class="layer layer-mid" data-layer="mid">
+            <img src="home/s2-mid.webp" alt="大滿月前的暖橘色屋頂與童話建築" decoding="async">
+          </div>
+          <div class="layer layer-char" data-layer="char">
+            <img src="home/s2-char.webp" alt="坐在屋頂上迎風微笑的人物" decoding="async">
+          </div>
+          <div class="layer layer-fg" data-layer="fg">
+            <img src="home/s2-fg.webp" alt="" aria-hidden="true" decoding="async">
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 3: 白天的九份 → 讀文章 -->
+      <section class="scene" id="scene-jiufen" aria-label="白天的九份風景：讀文章" aria-hidden="true">
+        <img class="scene-backdrop" src="home/s3-sky.webp" alt="" aria-hidden="true" decoding="async">
+        <div class="scene-frame">
+          <div class="layer layer-sky" data-layer="sky">
+            <img src="home/s3-sky.webp" alt="" decoding="async">
+          </div>
+          <div class="layer layer-mid" data-layer="mid">
+            <img src="home/s3-mid.webp" alt="白天的九份山城、海灣與蜿蜒石道" decoding="async">
+          </div>
+          <div class="layer layer-char" data-layer="char">
+            <img src="home/s3-char.webp" alt="坐在九份石牆上眺望山海的人物" decoding="async">
+          </div>
+          <div class="layer layer-fg" data-layer="fg">
+            <img src="home/s3-fg.webp" alt="" aria-hidden="true" decoding="async">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Side Navigation Arrows -->
+    <button type="button" class="nav-arrow nav-prev" id="navPrev" aria-label="上一個風景">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button type="button" class="nav-arrow nav-next" id="navNext" aria-label="下一個風景">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+
+    <!-- Bottom Dock: Action CTA + Scene Switcher + Social Links -->
+    <div class="bottom-dock">
+      <div class="cta-wrap">
+        <a class="cta-btn" id="ctaBtn" href="/light/">
+          <span id="ctaLabel">看展覽</span>
+          <span class="cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="scene-tabs" role="tablist" aria-label="選擇風景">
+        <button type="button" class="scene-tab" role="tab" aria-selected="true" aria-controls="scene-moon">月亮 · 看展覽</button>
+        <button type="button" class="scene-tab" role="tab" aria-selected="false" aria-controls="scene-roof">屋頂 · 用工具</button>
+        <button type="button" class="scene-tab" role="tab" aria-selected="false" aria-controls="scene-jiufen">九份 · 讀文章</button>
+      </div>
+
+      <footer class="site-footer" aria-label="社群連結">
+        <a class="social-link" href="https://vocus.cc/user/@iiStone" target="_blank" rel="noopener noreferrer">
+          <span>方格子</span>
+        </a>
+        <a class="social-link" href="https://www.threads.com/@iistone_1" target="_blank" rel="noopener noreferrer">
+          <span>Threads</span>
+        </a>
+      </footer>
+    </div>
+  </main>
+
+  <script src="home/app.js" defer></script>
 </body>
 </html>
