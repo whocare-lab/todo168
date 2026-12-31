@@ -56,6 +56,6 @@ export function whale(mobile){
  // 游的路線：在鏡頭前方畫一個躺著的 8
  let a=2.4,yy=null;const q=new T.Vector3,p2=new T.Vector3,o=new T.Object3D;
  const path=(a,wide,out)=>out.set(Math.sin(a)*(wide?15:9.5),Math.sin(a*2+.6)*1.3,-(wide?25:29)+Math.cos(a)*(wide?7:6.5)*.9);
- return{g,tick(t,dt,cam,s,wide){a+=dt*.115;const fr=Math.abs(s-Math.round(s))*2,dy=s<.12?-5:s>5.2?(wide?4.6:6.2):wide?5.6-fr*4.2:3.1-fr*2.6;const ty=Math.min(-3.6,cam.position.y+dy);yy=yy==null?ty:yy+(ty-yy)*(1-Math.exp(-dt*1.6));
+ return{g,tick(t,dt,cam,s,wide){a+=dt*.115;const fr=Math.abs(s-Math.round(s))*2,dy=s<.12?-5:s>5.2?(wide?4.6:6.2):wide?5.6-fr*4.2:3.1-fr*2.6;const ty=Math.min(-3.6,cam.position.y+dy);yy=yy==null||dt===0?ty:yy+(ty-yy)*(1-Math.exp(-dt*1.6));
   path(a,wide,q);path(a+.02,wide,p2);const h=p2.sub(q);g.position.set(q.x,yy+q.y,q.z);const yaw=Math.atan2(-h.z,h.x),k=Math.max(-.35,Math.min(.35,(ty-yy)*.05));g.rotation.set(Math.cos(a)*.20,yaw,k+Math.cos(a*2+.6)*.12,'YZX');0},setA:x=>{a=x}};
 }

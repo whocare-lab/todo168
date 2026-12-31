@@ -29,6 +29,12 @@ export function surface(scene){
    float m=exp(-d*150.);c=mix(c,vec3(.62,.93,.90),m*.75);gl_FragColor=vec4(c*on,al);}`,{transparent:true,depthTest:false,depthWrite:false},{im:{value:null},cov:{value:new T.Vector2(1,1)},foc:{value:new T.Vector2(.5,.5)},k:{value:0},lk:{value:0},on:{value:0}});
  const pl=new T.Mesh(new T.PlaneGeometry(2,2),M);pl.frustumCulled=false;pl.renderOrder=100;scene.add(pl);
  const V=M.uniforms;
- return{ready,layout(w,h){const n=w/h<1?'tall':'wide',A=n=='tall'?1080/1920:16/9,a=w/h;V.cov.value.set(Math.min(1,a/A),Math.min(1,A/a));V.foc.value.set(.5,.5);if(n==kind)return;kind=n;const use=x=>{if(kind==n){V.im.value=x;V.on.value=1;ok()}};if(tx[n])use(tx[n]);else L.load(`art/sea-${n}.webp`,x=>{x.anisotropy=4;use(tx[n]=x)},0,ok)},
+ return{ready,layout(w,h){const n=w/h<1?'tall':'wide',A=n=='tall'?1080/1920:16/9,a=w/h;V.cov.value.set(Math.min(1,a/A),Math.min(1,A/a));V.foc.value.set(.5,.5);if(n==kind)return;kind=n;const use=x=>{if(kind==n){V.im.value=x;V.on.value=1;ok()}};if(!tx[n]){
+   // 橫直切換時共用尚未完成的請求。
+   tx[n]=L.loadAsync(`art/sea-${n}.webp`).then(x=>{x.anisotropy=4;return x},()=>{
+    delete tx[n];ok();return null
+   })
+  }
+  tx[n].then(x=>{if(x)use(x)})},
   tick(cam,s,look){dome.position.copy(cam.position);sea.visible=cam.position.y>-34;const k=Math.max(0,Math.min(1,(s-.02)/.36));V.k.value=k*k*(3-2*k);V.lk.value=look;pl.visible=k<1;return k<=0}};
 }
