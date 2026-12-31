@@ -6,7 +6,7 @@
 
 ## 三步驟
 
-1. 把你的照片和[三人參考圖](three-puppets.jpg)上傳給你的 AI（建議用 Google Vids，可選直向、15 秒）
+1. 把你的照片、[三人參考圖](three-puppets.jpg)和[背景圖](background-2026-2027.jpg)（另有[不含年份的版本](background-blank.jpg)）上傳給你的 AI（建議用 Google Vids，可選直向、15 秒）
 2. 貼上提示詞
 3. 請 AI 生成影片
 
