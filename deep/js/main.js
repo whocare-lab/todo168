@@ -35,6 +35,7 @@ function write(){const u=UI[lang],m=$('#m');document.documentElement.lang=lang==
   return s
  }));
  scrollTo(0,y);
+ $('#sta').textContent=u.sta;$('#sta').setAttribute('aria-label',u.staAria);
  $('#lang').textContent=u.other;
  $('#lang').lang=lang==='zh'?'en':'zh-Hant';
  $('#lang').setAttribute('aria-label',u.otherAria);

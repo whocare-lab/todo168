@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>深海有光</title>
 <meta name="claude:search" content="深海有光 (Light, Far Down) is a bilingual 3D scroll exhibition. The visitor starts at sunrise beside Guishan Island and dives to the seabed, passing five works held in bubbles while a whale made of written characters swims past. A button switches the page, and the whale's letters, between Chinese and English.">
+<meta name="description" content="學問是一趟下潛。越往深處，越要自己帶著光。">
+<link rel="canonical" href="https://todo168.org/deep/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="枕著光飛翔"><meta property="og:title" content="深海有光"><meta property="og:description" content="學問是一趟下潛。越往深處，越要自己帶著光。"><meta property="og:url" content="https://todo168.org/deep/"><meta property="og:image" content="https://todo168.org/deep/cover.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
@@ -24,8 +27,9 @@ p{margin:12px 0 0;max-width:27em}.med,.note{font-size:14px;color:var(--gold);mar
 a.go,button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .go{align-self:flex-start;margin-top:16px;min-height:48px;display:inline-flex;align-items:center;padding:0 22px!important;border:1px solid #ffd9a0aa!important;border-radius:30px;color:var(--gold)!important;text-decoration:none;background:#04182a80!important}
 .go:hover{background:#ffd9a0!important;color:#0a1c2c!important;text-shadow:none}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#sta{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top));left:14px;height:44px;padding:0 14px;display:grid;place-items:center;border-radius:24px;background:#04182a99;border:1px solid #ffffff2e;color:inherit;font-size:15px;text-decoration:none}.static #sta{z-index:4}
 nav{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top));right:14px;display:flex;gap:6px}nav button{min-width:48px;height:44px;padding:0 12px;border-radius:24px;background:#04182a99;border:1px solid #ffffff2e;font-size:15px}
-#dep{position:fixed;z-index:3;left:24px;top:calc(20px + env(safe-area-inset-top));font-size:14px;color:#cfe3e8;font-variant-numeric:tabular-nums lining-nums;text-shadow:0 1px 8px #02101d;pointer-events:none}
+#dep{position:fixed;z-index:3;left:26px;top:calc(64px + env(safe-area-inset-top));font-size:14px;color:#cfe3e8;font-variant-numeric:tabular-nums lining-nums;text-shadow:0 1px 8px #02101d;pointer-events:none}
 #bar{position:fixed;z-index:3;right:20px;top:26%;height:48%;width:1px;background:#ffffff40;pointer-events:none}#bar i{position:absolute;left:-4px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px 4px #ffd9a080;top:0}
 #dep.hint{top:auto;bottom:calc(20px + env(safe-area-inset-bottom))}
 #read{position:fixed;inset:0;z-index:9;background:#062338;display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr) auto;align-items:center;padding-top:env(safe-area-inset-top)}#read[hidden]{display:none}#read button{min-height:50px;padding:0 18px;background:var(--gold);color:#0a1c2c;font-weight:700;border-radius:0 0 16px 0}#read b{padding:0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 17px var(--serif)}#read a{padding:12px 16px;color:#cfe3e8;font-size:14px}#read iframe{grid-column:1/4;width:100%;height:100%;border:0;background:#fff}
@@ -47,7 +51,7 @@ section:focus-within>*{opacity:1;transform:none;transition:none}
 }
 </style></head><body>
 <canvas id="c" aria-hidden="true"></canvas><div id="veil"></div>
-<nav><button id="lang" aria-label="Switch to English">EN</button><button id="snd" aria-pressed="false">放音樂</button></nav>
+<a id="sta" href="/station/"></a><nav><button id="lang" aria-label="Switch to English">EN</button><button id="snd" aria-pressed="false">放音樂</button></nav>
 <main id="m"></main><div id="bar" aria-hidden="true"><i></i></div><div id="dep"></div>
 <div id="read" role="dialog" aria-modal="true" hidden><button></button><b></b><a target="_blank" rel="noopener"></a></div>
 <script src="js/text.js"></script>

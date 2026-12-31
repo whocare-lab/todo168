@@ -5,8 +5,8 @@
     {
       id: 'plane',
       label: '紙飛機',
-      ctaText: '看展覽',
-      href: '/light/',
+      ctaText: '送你一張車票',
+      href: '/station/',
       external: false,
       themeColor: '#26314c',
     },

@@ -54,7 +54,9 @@ export function seabed(){const g=new T.Group(),O=new T.Vector3(0,-70.55,-11);
 /* 作品：每一件都在一顆氣泡裡 */
 export function bubbles(WORKS,DEPTH,mini,calm){const g=new T.Group(),L=new T.TextureLoader(),all=[];let wide=false,night=null;const R=1.5;
  WORKS.forEach((w,i)=>{if(!w.art)return;const b=new T.Group(),tx=L.load(`art/${w.art}.webp`,()=>m.uniforms.on.value=1);tx.generateMipmaps=true;tx.minFilter=T.LinearMipmapLinearFilter;tx.anisotropy=4;
-  const m=mat('varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',`varying vec2 u;uniform sampler2D im;uniform float t,on,neb;void main(){vec2 q=u*2.-1.;float r=length(q);if(r>1.)discard;float e=smoothstep(1.,.90,r);
+  const m=mat('varying vec2 u;varying vec3 vp,vc;varying float vr;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);vp=p.xyz;vc=(modelViewMatrix*vec4(0.,0.,1.05/1.16,1.)).xyz;vr=1.5/1.16*length(modelViewMatrix[0].xyz);gl_Position=projectionMatrix*p;}',`varying vec2 u;varying vec3 vp,vc;varying float vr;uniform sampler2D im;uniform float t,on,neb;void main(){vec2 q=u*2.-1.;float r=length(q);if(r>1.)discard;float e=smoothstep(1.,.90,r);
+   // 星空在球心後方，偏離畫面中央時沿著球緣裁掉
+   if(neb>.5){r=length(cross(vc,normalize(vp)))/vr;if(r>.985)discard;e=smoothstep(.985,.88,r);}
    if(neb>.5){vec2 p=q*1.25;float b=dot(p,vec2(.42,.91));float m=fb(p*2.2+vec2(t*.012,1.)),m2=fb(p*4.6-vec2(t*.016,3.));vec3 c=mix(vec3(.018,.026,.085),vec3(.055,.040,.150),m);float band=exp(-pow((b+(m-.5)*.7)*2.1,2.));c+=band*(vec3(.13,.17,.42)*m2+vec3(.38,.20,.34)*pow(m2,3.)*1.5);
     for(int k=0;k<3;k++){float s=11.+float(k)*13.;vec2 g=p*s+float(k)*7.3;vec2 i=floor(g),f=fract(g)-.5;float h=h1(i);vec2 o=(vec2(h1(i+3.),h1(i+9.))-.5)*.6;c+=mix(vec3(.8,.9,1.),vec3(1.,.86,.62),h1(i+5.))*step(.74-band*.22,h)*smoothstep(.15-.02*float(k),0.,length(f-o))*(.45+.55*sin(t*(.6+h*2.)+h*50.));}
     c*=1.1-.55*r*r*r;gl_FragColor=vec4(c,e);return;}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>光之驛</title>
+<meta name="claude:search" content="光之驛 (Station of Light) is a bilingual gateway to a set of online exhibitions, drawn as a small wooden railway station by the sea before dawn. The visitor swipes along the platform and punches one of two old card tickets; a railcar pulls in and carries them to that gallery.">
+<meta name="description" content="每一班車，都開往一處有光的地方。">
+<link rel="canonical" href="https://todo168.org/station/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="枕著光飛翔"><meta property="og:title" content="光之驛"><meta property="og:description" content="每一班車，都開往一處有光的地方。"><meta property="og:url" content="https://todo168.org/station/"><meta property="og:image" content="https://todo168.org/station/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23182850'/%3E%3Cpath d='M9 14a7 7 0 0 1 14 0z' fill='%23ffd08a'/%3E%3Cpath d='M16 3v5M11 18l-3 9M21 18l3 9M16 18v9' stroke='%23ffd08a' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#2a2118;--paper:#efe4c8;--lamp:#ffd08a;--serif:"Noto Serif TC","Songti TC",serif}
+:lang(en){--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#141a34;overscroll-behavior:none}
+body{color:#fff4df;font:16px/1.6 "PingFang TC","Noto Sans TC",system-ui,sans-serif;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
+:lang(en) body{font:500 18px/1.4 "Cormorant Garamond",Georgia,serif}
+#v{position:fixed;inset:0;overflow:hidden}#sky{position:absolute;inset:0;width:100%;height:100%}
+.l{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;max-width:none;pointer-events:none;-webkit-user-drag:none}
+#lit{opacity:0;transition:opacity 1.1s}.in #lit{opacity:1}
+#flash{position:fixed;inset:0;z-index:8;background:radial-gradient(circle at 50% 55%,#fff6e0,#ffd792 60%,#e9a65c);opacity:0;pointer-events:none;transition:opacity .9s ease-in}.go #flash{opacity:1}
+#veil{position:fixed;inset:0;z-index:9;background:#141a34;transition:opacity 1.4s;pointer-events:none}
+header{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+header a,header button{font:inherit;font-size:15px;color:#fff4df;min-width:46px;height:44px;padding:0 14px;border:1px solid #fff4df33;border-radius:24px;background:#1a0f0899;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}header a{margin-right:auto}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#line{color:#ffe9c4;position:fixed;z-index:4;left:0;right:0;text-align:center;font:700 19px/1.6 var(--serif);letter-spacing:.06em;text-shadow:0 1px 3px #120a06,0 0 18px #120a06;padding:0 24px;pointer-events:none;transition:opacity .5s;text-wrap:balance}:lang(en) #line{letter-spacing:0;font-size:22px}
+nav{position:fixed;z-index:6;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;padding:0 14px;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .5s}
+.t{position:relative;flex:1 1 0;max-width:330px;color:var(--ink);text-decoration:none;display:block;filter:drop-shadow(0 10px 14px #0009);transition:transform .35s cubic-bezier(.3,.7,.2,1);-webkit-tap-highlight-color:transparent}
+.t:nth-child(1){transform:rotate(-1.4deg)}.t:nth-child(2){transform:rotate(1.1deg)}.t:hover,.t:focus-visible,.t.on{transform:translateY(-10px) rotate(0)}.t:focus-visible{outline:3px solid var(--lamp);outline-offset:4px;border-radius:6px}
+.p{display:flex!important;flex-direction:column;height:100%;position:relative;padding:12px 13px 11px;border-radius:5px;overflow:hidden;background:var(--paper);--c:#b9583a;-webkit-mask:radial-gradient(circle 0 at 100% 34%,#0000 98%,#000) ;mask:radial-gradient(circle 0 at 100% 34%,#0000 98%,#000)}
+.t:nth-child(2) .p{--c:#23658a}
+.t.on .p{-webkit-mask:radial-gradient(circle 13px at 100% 34%,#0000 96%,#000);mask:radial-gradient(circle 13px at 100% 34%,#0000 96%,#000)}
+.p::before{content:'';position:absolute;inset:0;opacity:.17;background:repeating-radial-gradient(circle at 20% 130%,var(--c) 0 1px,#0000 1px 6px),repeating-radial-gradient(circle at 85% -30%,var(--c) 0 1px,#0000 1px 6px)}
+.p::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px #fff8,inset 0 0 26px #8a6a3a55;border-radius:5px}
+.p>*{position:relative;display:block}.r{font-size:13px;display:flex;justify-content:space-between;gap:6px;color:color-mix(in srgb,var(--c) 82%,#000);font-weight:600;white-space:nowrap}
+.n{font:700 clamp(20px,5.9vw,30px)/1.25 var(--serif);margin:7px 0 3px}:lang(en) .n{font-size:clamp(20px,5.7vw,30px);line-height:1.08;min-height:2.16em;display:flex!important;align-items:center}
+.d{margin-bottom:8px;font-size:13.5px;line-height:1.45;color:#4a3c2a}:lang(en) .d{font-size:15.5px;line-height:1.25}
+.f{margin-top:auto;padding-top:7px;border-top:1px dashed color-mix(in srgb,var(--c) 60%,#0000);display:flex!important;justify-content:space-between;align-items:center;font-size:13px;color:#5a4a34;font-variant-numeric:tabular-nums lining-nums}.f b{color:#fff8e8;background:var(--c);padding:3px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
+.go nav,.in nav{transform:translateY(120%);opacity:0;pointer-events:none}.in #line{opacity:0}
+#say{position:fixed;z-index:6;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom));text-align:center;font:700 clamp(24px,6.6vw,38px)/1.4 var(--serif);text-shadow:0 2px 4px #120a06,0 0 26px #120a06;opacity:0;transition:opacity .7s;pointer-events:none;padding:0 20px}.in #say{opacity:1}
+@media(min-width:800px){nav{gap:22px;bottom:26px}#line{font-size:24px}}
+@media(max-height:480px){nav{bottom:8px}.d{display:none!important}.p{padding:8px 12px}#line{display:none}}
+@media(max-height:600px) and (max-width:500px){:lang(en) .d{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="v"><canvas id="sky" aria-hidden="true"></canvas><img class="l" id="back" alt=""><img class="l" id="train" alt=""><img class="l" id="front" alt=""><img class="l" id="lit" alt=""></div>
+<header><a id="home" href="/"></a><button id="lang"></button><button id="snd" aria-pressed="false"></button></header>
+<h1></h1><p id="line"></p><nav></nav><div id="say" role="status"></div><div id="flash"></div><div id="veil"></div>
+<script src="js/text.js"></script><script src="js/sky.js"></script><script src="js/main.js"></script>
+</body></html>
