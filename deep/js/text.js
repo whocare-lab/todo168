@@ -1,6 +1,6 @@
 // 兩種語言的文字都在這裡。改文案只動這個檔
-window.UI={zh:{snd:'放音樂',mute:'靜音',go:'開啟鑑賞',up:'回到海面',other:'EN',otherAria:'Switch to English',sea:'海面',hint:'往上滑，開始下潛',hintD:'往下捲，開始下潛',title:'深海有光'},
-en:{snd:'Play music',mute:'Mute',go:'Open the work',up:'Return to the surface',other:'中文',otherAria:'切換成中文',sea:'Surface',hint:'Swipe up to dive',hintD:'Scroll to dive',title:'Light, Far Down'}};
+window.UI={zh:{snd:'放音樂',mute:'靜音',go:'開啟鑑賞',back:'← 回到深海',out:'另開分頁',up:'回到海面',other:'EN',otherAria:'Switch to English',sea:'海面',hint:'往上滑，開始下潛',hintD:'往下捲，開始下潛',title:'深海有光'},
+en:{snd:'Play music',mute:'Mute',go:'Open the work',back:'← Back to the sea',out:'New tab',up:'Return to the surface',other:'中文',otherAria:'切換成中文',sea:'Surface',hint:'Swipe up to dive',hintD:'Scroll to dive',title:'Light, Far Down'}};
 window.WORKS=[
 {zh:{t:'深海有光',p:'學問是一趟下潛。越往深處，越要自己帶著光。',n:'宜蘭外海，龜山朝日。'},
  en:{t:'Light, Far Down',p:'To study is to dive. The deeper you go, the more you must carry a light of your own.',n:'Sunrise at Guishan Island, off Taiwan’s northeast coast.'}},

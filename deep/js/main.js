@@ -4,6 +4,7 @@ import {U} from './common.js';
 import {surface} from './surface.js';
 import {fish,jellies,column,seabed,bubbles,snow} from './life.js';
 import {music} from './music.js';
+import {reader} from './reader.js';
 
 const $=q=>document.querySelector(q),mobile=matchMedia('(pointer:coarse)').matches;
 const motion=matchMedia('(prefers-reduced-motion:reduce)');
@@ -22,6 +23,7 @@ function write(){const u=UI[lang],m=$('#m');document.documentElement.lang=lang==
   if(w.url){
    const link=el('a',{className:'go',href:w.url,target:'_blank',rel:'noopener',textContent:u.go});
    link.setAttribute('aria-label',u.go+' — '+d.t);
+   link.onclick=e=>read.open(e,w.url,d.t);
    s.append(link);
   }
   if(w.end)s.append(el('button',{className:'go',textContent:u.up,onclick:()=>{
@@ -40,6 +42,9 @@ function write(){const u=UI[lang],m=$('#m');document.documentElement.lang=lang==
 }
 
 let refresh;
+// 作品在展覽裡打開，左上角可回到深海
+const read=reader($('#read'),()=>UI[lang],on=>{song.hold(on);paused=on;if(!on)wake?.()});
+let paused=false,wake;
 $('#lang').onclick=()=>{
  lang=lang==='zh'?'en':'zh';
  try{localStorage.setItem('deep-lang',lang)}catch{}
@@ -73,7 +78,7 @@ const ac=document.createElement('canvas');ac.width=ac.height=1024;const atlas=ne
 function glyphs(){const g=ac.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1024,1024);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';const s=[...GLYPH[lang]];g.font=lang=='zh'?'700 98px "Noto Serif TC","Songti TC",serif':'600 126px "Cormorant Garamond",Georgia,serif';
  for(let i=0;i<64;i++)g.fillText(s[i%s.length],(i%8)*128+64,(i>>3)*128+66);atlas.needsUpdate=true}
 
-const sf=surface(scene),W=whale(mobile),F=fish(mobile),J=jellies(),C=column(mobile),S=seabed(),B=bubbles(WORKS,DEPTH),P=snow(mobile);
+const sf=surface(scene),W=whale(mobile),F=fish(mobile),J=jellies(),C=column(mobile),S=seabed(),B=bubbles(WORKS,DEPTH,W.mini,()=>motion.matches),P=snow(mobile);
 scene.add(W.g,F,J,C,S.g,B.g,P);
 
 let wide=false;
@@ -124,7 +129,7 @@ const depthAt=x=>{const i=Math.min(DEPTH.length-2,Math.floor(x)),f=Math.min(1,x-
 addEventListener('pointermove',e=>{if(e.pointerType=='mouse')lookT=(e.clientX/innerWidth-.5)*-.16;else if(px!=null){lookT=Math.max(-.5,Math.min(.5,lookT+(e.clientX-px)*.0022));px=e.clientX}});
 addEventListener('pointerdown',e=>{px=e.clientX;if(!e.target.closest('a,button'))pulse=0});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{px=null;if(e.pointerType!='mouse')lookT*=.35});
 addEventListener('keydown',e=>{
- if(stopped||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('a,button'))return;
+ if(stopped||paused||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('a,button'))return;
  const d={ArrowDown:1,PageDown:1,' ':e.shiftKey?-1:1,ArrowUp:-1,PageUp:-1}[e.key];
  if(!d)return;
  const sections=$('#m').children,index=Math.round(station());
@@ -150,12 +155,12 @@ function step(dt,real=dt){
  const secs=$('#m').children;for(let i=0;i<secs.length;i++)secs[i].classList.toggle('on',Math.abs(s-i)<.42);
  $('#bar i').style.top=s/(WORKS.length-1)*100+'%';
  const label=s<.4?(s<.2?UI[lang][mobile?'hint':'hintD']:UI[lang].sea):`${Math.round(-y)} m`;
- if($('#dep').textContent!==label)$('#dep').textContent=label;
+ if($('#dep').textContent!==label){$('#dep').textContent=label;$('#dep').classList.toggle('hint',s<.2)}
  song.depth(s,end);
  r.render(scene,cam)
 }
 function loop(now){
- if(stopped||document.hidden)return;
+ if(stopped||paused||document.hidden)return;
  const ms=now-last,dt=Math.min(.05,ms/1000||.016),real=Math.min(.4,ms/1000||.016);
  // 跑不動時自動降低解析度。門檻 42 毫秒，避開 iPhone 省電模式的每秒 30 張；手機最低 1.1，避免變糊
  if(ms>42)slow+=Math.min(4,1+Math.floor((ms-42)/40));else slow=Math.max(0,slow-.5);
@@ -165,10 +170,11 @@ function loop(now){
 let frame;
 function resume(){
  cancelAnimationFrame(frame);
- if(stopped||document.hidden)return;
+ if(stopped||paused||document.hidden)return;
  checkSize();
  frame=requestAnimationFrame(n=>{last=n;loop(n)});
 }
+wake=resume;
 document.addEventListener('visibilitychange',resume);
 addEventListener('pageshow',resume);
 refresh=()=>{

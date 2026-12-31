@@ -11,6 +11,9 @@
 | `js/surface.js` | 開場照片的水波、水線、水下光束 |
 | `js/whale.js` | 鯨魚的體型與游動 |
 | `js/life.js` | 魚群、水母、升起的字、海底的書、氣泡 |
+| `js/reader.js` | 在展覽內打開作品，左上角「回到深海」 |
+| `js/music.js` | 音樂播放、背景暫停、看作品時暫停 |
+| `vid/` | 四件作品在氣泡裡的動態畫面 |
 | `js/common.js` | 共用的著色器函式 |
 | `art/` | 作品圖；`sea-tall.webp`、`sea-wide.webp` 為 Gemini 生成的 AI 影像 |
 | `lib/` | three.js（MIT，授權檔在同資料夾） |

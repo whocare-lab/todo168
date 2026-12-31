@@ -1,6 +1,6 @@
 // 保留使用者的播放意願，背景暫停和手動關閉分開處理。
 export function music(button,labels){
- let audio,context,filter,wanted=false,attempt=0;
+ let audio,context,filter,wanted=false,attempt=0,held=false;
  function update(){
   const on=wanted && !document.hidden && !audio?.paused;
   button.textContent=labels()[on?'mute':'snd'];
@@ -31,7 +31,7 @@ export function music(button,labels){
   }
   audio.addEventListener('error',stop);
   audio.addEventListener('pause',()=>{
-   if(audio.paused && !document.hidden && wanted)stop();
+   if(audio.paused && !document.hidden && !held && wanted)stop();
   });
  }
  async function play(){
@@ -54,11 +54,13 @@ export function music(button,labels){
    ++attempt;
    audio.pause();
    update();
-  }else play();
+  }else if(!held)play();
  }
+ // 看作品時先停，回到深海再接著唱
+ function hold(on){held=on;if(!wanted)return;if(on){++attempt;audio.pause()}else play()}
  button.onclick=()=>wanted?stop():play();
  document.addEventListener('visibilitychange',visibility);
- return {update,depth(s,end){
+ return {update,hold,depth(s,end){
   if(filter)filter.frequency.value=16000*Math.pow(.22,Math.min(1,s/4))*(1+end*3.5);
  }};
 }

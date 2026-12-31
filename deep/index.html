@@ -24,9 +24,11 @@ p{margin:12px 0 0;max-width:27em}.med,.note{font-size:14px;color:var(--gold);mar
 a.go,button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .go{align-self:flex-start;margin-top:16px;min-height:48px;display:inline-flex;align-items:center;padding:0 22px!important;border:1px solid #ffd9a0aa!important;border-radius:30px;color:var(--gold)!important;text-decoration:none;background:#04182a80!important}
 .go:hover{background:#ffd9a0!important;color:#0a1c2c!important;text-shadow:none}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-nav{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top));right:14px;display:flex;gap:6px}nav button{min-width:48px;height:44px;padding:0 12px;border-radius:24px;background:#04182a73;font-size:15px}
-#dep{position:fixed;z-index:3;left:24px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:14px;color:#cfe3e8;font-variant-numeric:tabular-nums lining-nums;text-shadow:0 1px 8px #02101d;pointer-events:none}
+nav{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top));right:14px;display:flex;gap:6px}nav button{min-width:48px;height:44px;padding:0 12px;border-radius:24px;background:#04182a99;border:1px solid #ffffff2e;font-size:15px}
+#dep{position:fixed;z-index:3;left:24px;top:calc(20px + env(safe-area-inset-top));font-size:14px;color:#cfe3e8;font-variant-numeric:tabular-nums lining-nums;text-shadow:0 1px 8px #02101d;pointer-events:none}
 #bar{position:fixed;z-index:3;right:20px;top:26%;height:48%;width:1px;background:#ffffff40;pointer-events:none}#bar i{position:absolute;left:-4px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px 4px #ffd9a080;top:0}
+#dep.hint{top:auto;bottom:calc(20px + env(safe-area-inset-bottom))}
+#read{position:fixed;inset:0;z-index:9;background:#062338;display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr) auto;align-items:center;padding-top:env(safe-area-inset-top)}#read[hidden]{display:none}#read button{min-height:50px;padding:0 18px;background:var(--gold);color:#0a1c2c;font-weight:700;border-radius:0 0 16px 0}#read b{padding:0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 17px var(--serif)}#read a{padding:12px 16px;color:#cfe3e8;font-size:14px}#read iframe{grid-column:1/4;width:100%;height:100%;border:0;background:#fff}
 #veil{position:fixed;inset:0;z-index:2;background:#142436;transition:opacity 1.6s;pointer-events:none}
 @media(max-width:799px){section{padding:0 36px calc(62px + env(safe-area-inset-bottom)) 24px}h2{font-size:clamp(30px,8vw,44px)}:lang(en) body{font-size:17.5px;line-height:1.42}:lang(en) .med,:lang(en) .note{font-size:15px}}
 @media(max-width:799px){section:first-child{padding-right:16px}}p{text-wrap:pretty}
@@ -47,6 +49,7 @@ section:focus-within>*{opacity:1;transform:none;transition:none}
 <canvas id="c" aria-hidden="true"></canvas><div id="veil"></div>
 <nav><button id="lang" aria-label="Switch to English">EN</button><button id="snd" aria-pressed="false">放音樂</button></nav>
 <main id="m"></main><div id="bar" aria-hidden="true"><i></i></div><div id="dep"></div>
+<div id="read" role="dialog" aria-modal="true" hidden><button></button><b></b><a target="_blank" rel="noopener"></a></div>
 <script src="js/text.js"></script>
 <script type="module" src="js/main.js"></script>
 </body></html>
