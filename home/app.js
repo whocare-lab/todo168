@@ -22,7 +22,7 @@
       id: 'jiufen',
       label: '九份',
       ctaText: '讀文章',
-      href: 'https://vocus.cc/user/@iiStone',
+      href: 'https://vocus.cc/salon/iiStone',
       external: true,
       themeColor: '#9bc0d6',
     },
