@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
-  <link rel="stylesheet" href="home/style.css">
+  <link rel="stylesheet" href="home/style.css?v=2">
 </head>
 <body>
   <main class="stage" id="stage" data-scene="0">
@@ -28,7 +28,7 @@
     <!-- Top Header: Avatar + Name + Title + Quote -->
     <header class="site-header">
       <div class="header-card">
-        <div class="brand-row">
+        <button type="button" class="brand-row" id="cardOpen" aria-haspopup="dialog" aria-label="認識石頭哥：打開名片">
           <div class="avatar-wrap">
             <img src="home/avatar.webp" alt="石頭哥頭像" width="192" height="192" decoding="async" fetchpriority="high">
           </div>
@@ -36,7 +36,8 @@
             <span class="brand-name">石頭哥</span>
             <h1 class="brand-title">枕著光飛翔</h1>
           </div>
-        </div>
+          <span class="brand-more">名片</span>
+        </button>
         <p class="brand-quote">「每個人心中都有一道光；點亮它，人自然會前進。」</p>
       </div>
     </header>
@@ -52,10 +53,10 @@
             <img src="home/s1-sky.webp" alt="" decoding="async" fetchpriority="high">
           </div>
           <div class="layer layer-mid" data-layer="mid">
-            <img src="home/s1-mid.webp" alt="星空下的金黃彎月與小鎮" decoding="async" fetchpriority="high">
+            <img src="home/s1-mid.webp?v=2" alt="星空下的金黃彎月與小鎮" decoding="async" fetchpriority="high">
           </div>
           <div class="layer layer-char" data-layer="char">
-            <img src="home/s1-char.webp" alt="坐在月亮上微笑的人物" decoding="async" fetchpriority="high">
+            <img src="home/s1-char.webp?v=2" alt="坐在月亮上微笑的人物" decoding="async" fetchpriority="high">
           </div>
           <div class="layer layer-fg" data-layer="fg">
             <img src="home/s1-fg.webp" alt="" aria-hidden="true" decoding="async">
@@ -71,10 +72,10 @@
             <img src="home/s2-sky.webp" alt="" decoding="async">
           </div>
           <div class="layer layer-mid" data-layer="mid">
-            <img src="home/s2-mid.webp" alt="大滿月前的暖橘色屋頂與童話建築" decoding="async">
+            <img src="home/s2-mid.webp?v=2" alt="大滿月前的暖橘色屋頂與童話建築" decoding="async">
           </div>
           <div class="layer layer-char" data-layer="char">
-            <img src="home/s2-char.webp" alt="坐在屋頂上迎風微笑的人物" decoding="async">
+            <img src="home/s2-char.webp?v=2" alt="坐在屋頂上迎風微笑的人物" decoding="async">
           </div>
           <div class="layer layer-fg" data-layer="fg">
             <img src="home/s2-fg.webp" alt="" aria-hidden="true" decoding="async">
@@ -90,10 +91,10 @@
             <img src="home/s3-sky.webp" alt="" decoding="async">
           </div>
           <div class="layer layer-mid" data-layer="mid">
-            <img src="home/s3-mid.webp" alt="白天的九份山城、海灣與蜿蜒石道" decoding="async">
+            <img src="home/s3-mid.webp?v=2" alt="白天的九份山城、海灣與蜿蜒石道" decoding="async">
           </div>
           <div class="layer layer-char" data-layer="char">
-            <img src="home/s3-char.webp" alt="坐在九份石牆上眺望山海的人物" decoding="async">
+            <img src="home/s3-char.webp?v=2" alt="坐在九份石牆上眺望山海的人物" decoding="async">
           </div>
           <div class="layer layer-fg" data-layer="fg">
             <img src="home/s3-fg.webp" alt="" aria-hidden="true" decoding="async">
@@ -136,6 +137,19 @@
     </div>
   </main>
 
-  <script src="home/app.js" defer></script>
+  <!-- 專業名片 -->
+  <dialog class="card" id="card" aria-labelledby="cardName">
+    <button type="button" class="card-x" id="cardClose" aria-label="關閉名片">✕</button>
+    <p class="card-tag">歡迎追蹤方格子｜石頭哥</p>
+    <img class="card-photo" src="home/portrait.webp" alt="石頭哥" width="480" height="480" loading="lazy">
+    <h2 id="cardName">石頭哥</h2>
+    <p class="card-role">元智DBA博士生｜教育部部定講師<br>27年半導體品管副處<br>元智大學業師｜明新科大講師</p>
+    <div class="card-go">
+      <a href="https://vocus.cc/user/@iiStone" target="_blank" rel="noopener noreferrer">追蹤方格子</a>
+      <a href="https://www.threads.com/@iistone_1" target="_blank" rel="noopener noreferrer">追蹤 Threads</a>
+    </div>
+  </dialog>
+
+  <script src="home/app.js?v=2" defer></script>
 </body>
 </html>

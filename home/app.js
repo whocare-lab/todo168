@@ -129,16 +129,21 @@
       }
 
       // Slide scene container horizontally
-      const baseShiftPx = delta * vw;
+      // The incoming scene slides over the outgoing one with a soft, painted edge
+      const baseShiftPx = (delta < 0 ? delta * 0.6 : delta) * vw;
+      const fade = delta > 0 && delta < 1 ? Math.min(0.4 * (1 - delta), delta) * 100 : 0;
+      const mask = fade > 0.2 ? `linear-gradient(90deg, transparent 0%, #000 ${fade.toFixed(1)}%)` : 'none';
+      el.style.webkitMaskImage = mask;
+      el.style.maskImage = mask;
       el.style.transform = `translate3d(${baseShiftPx.toFixed(2)}px, 0, 0)`;
-      el.style.opacity = String(clamp(1 - absDelta * 0.25, 0, 1));
+      el.style.opacity = '1';
 
       // Apply multi-layer parallax offset relative to container
       el.querySelectorAll('.layer').forEach((layer) => {
         const key = layer.dataset.layer;
         const depth = LAYER_DEPTH[key] ?? 0.5;
         // Swipe parallax: deeper layers lag behind, foreground moves faster
-        const swipeOffset = delta * vw * (depth - 0.55) * 0.34;
+        const swipeOffset = delta * vw * (depth - 0.55) * 0.2;
         // Subtle pointer parallax on active scene (desktop)
         const tiltOffsetX = tx * depth * 14 * (1 - clamp(absDelta, 0, 1));
         const tiltOffsetY = ty * depth * 9 * (1 - clamp(absDelta, 0, 1));
@@ -293,6 +298,7 @@
 
   // Keyboard navigation
   window.addEventListener('keydown', (e) => {
+    if (card.open) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       goTo(activeIndex - 1);
@@ -305,6 +311,12 @@
   window.addEventListener('resize', () => {
     render(currentPos, tiltX, tiltY);
   }, { passive: true });
+
+  // Business card
+  const card = document.getElementById('card');
+  document.getElementById('cardOpen').addEventListener('click', () => card.showModal());
+  document.getElementById('cardClose').addEventListener('click', () => card.close());
+  card.addEventListener('click', (e) => { if (e.target === card) card.close(); });
 
   // Initialize
   goTo(readInitialScene(), true);

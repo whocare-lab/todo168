@@ -614,3 +614,32 @@ body {
     transition: none !important;
   }
 }
+
+/* ====== 名片 ====== */
+button.brand-row { appearance: none; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 2px 0; }
+button.brand-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 12px; }
+.brand-more { margin-left: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #2a211c; background: #f6d86f; }
+.card { margin: auto auto 0; width: min(440px, 100%); max-width: 100%; max-height: 94dvh; overflow-y: auto; border: 0; border-radius: 26px 26px 0 0; padding: 26px 22px calc(24px + var(--safe-bottom)); background: #f1eee6; color: #1e1c19; text-align: center; touch-action: pan-y; }
+.card::backdrop { background: rgba(18, 22, 36, .58); }
+.card[open] { animation: card-up .36s cubic-bezier(.2,.8,.3,1); }
+@keyframes card-up { from { transform: translateY(60%); opacity: 0; } }
+.card-x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #1e1c19; font-size: 20px; cursor: pointer; }
+.card-tag { display: inline-block; margin: 0 40px; padding: 8px 14px; border: 2px solid #1e1c19; border-radius: 10px; background: #f6d86f; box-shadow: 4px 4px 0 #1e1c19; font-size: 15px; font-weight: 700; }
+.card-photo { display: block; width: 172px; height: 172px; margin: 22px auto 12px; border-radius: 50%; border: 6px solid #63aee0; object-fit: cover; }
+.card h2 { font-size: 30px; letter-spacing: .06em; }
+.card-role { margin: 8px 0 20px; font-size: 15px; line-height: 1.75; }
+.card-go { display: flex; gap: 10px; }
+.card-go a { flex: 1; padding: 13px 6px; border-radius: 14px; background: #24566a; color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; }
+.card-go a + a { background: #1e1c19; }
+@media (min-width: 601px) and (min-height: 600px) { .card { margin: auto; border-radius: 26px; } }
+
+/* ====== 橫拿手機 ====== */
+@media (max-height: 480px) and (orientation: landscape) {
+  .site-header { align-items: flex-start; right: 62%; }
+  .header-card { max-width: 100%; }
+  .bottom-dock { left: 62%; }
+  .scene-tabs { flex-direction: column; border-radius: 22px; }
+  .nav-arrow { display: none; }
+  .scene-frame { width: 100dvh; max-width: 40%; }
+}
+@media (prefers-reduced-motion: reduce) { .card[open] { animation: none; } }
