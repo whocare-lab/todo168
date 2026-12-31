@@ -643,3 +643,9 @@ button.brand-row:focus-visible { outline: 2px solid var(--gold); outline-offset:
   .scene-frame { width: 100dvh; max-width: 40%; }
 }
 @media (prefers-reduced-motion: reduce) { .card[open] { animation: none; } }
+
+/* 第三景：盪鞦韆，以繩子上端為軸 */
+#scene-jiufen .layer-char img { transform-origin: 67% 0; transform: rotate(-1.5deg); }
+#scene-jiufen.is-active .layer-char img { animation: swing 4.6s ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-3.6deg); } to { transform: rotate(3.2deg); } }
+@media (prefers-reduced-motion: reduce) { #scene-jiufen.is-active .layer-char img { animation: none !important; } }
