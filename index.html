@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
-  <link rel="stylesheet" href="home/style.css?v=6">
+  <link rel="stylesheet" href="home/style.css?v=8">
 </head>
 <body>
   <main class="stage" id="stage" data-scene="0">
@@ -49,70 +49,66 @@
 
       <!-- Scene 1: 紙飛機 → 看展覽 -->
       <section class="scene is-active" id="scene-plane" aria-label="紙飛機風景：看展覽">
-        <img class="scene-backdrop" src="home/plane-bg.webp?v=6" alt="" aria-hidden="true" decoding="async">
         <div class="scene-frame">
           <div class="layer layer-sky" data-layer="sky">
-            <img src="home/plane-bg.webp?v=6" alt="滿月下的童話小鎮" decoding="async" fetchpriority="high">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="home/plane-wide.webp?v=8"><img src="home/plane-bg.webp?v=6" alt="滿月下的童話小鎮" decoding="async" fetchpriority="high"></picture>
           </div>
           <div class="layer layer-char" data-layer="char">
             <img src="home/plane-char.webp?v=6" alt="坐著紙飛機揮手的人物" decoding="async" fetchpriority="high">
           </div>
           <div class="layer layer-fg" data-layer="fg">
-            <img src="home/plane-fg.webp?v=6" alt="" aria-hidden="true" decoding="async">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="home/plane-leaves.webp?v=9"><img src="home/plane-fg.webp?v=6" alt="" aria-hidden="true" decoding="async"></picture>
           </div>
         </div>
       </section>
 
       <!-- Scene 2: 屋頂 → 用工具 -->
       <section class="scene" id="scene-roof" aria-label="屋頂風景：用工具" aria-hidden="true">
-        <img class="scene-backdrop" src="home/s2-sky.webp" alt="" aria-hidden="true" decoding="async">
         <div class="scene-frame">
           <div class="layer layer-sky" data-layer="sky">
-            <img src="home/s2-sky.webp" alt="" decoding="async">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="home/roof-wide.webp?v=8"><img src="home/s2-sky.webp" alt="" decoding="async"></picture>
           </div>
           <div class="layer layer-mid" data-layer="mid">
-            <img src="home/s2-mid.webp?v=5" alt="大滿月前的暖橘色屋頂與童話建築" decoding="async">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img src="home/s2-mid.webp?v=5" alt="大滿月前的暖橘色屋頂與童話建築" decoding="async"></picture>
           </div>
           <div class="layer layer-char" data-layer="char">
             <img src="home/s2-char.webp?v=5" alt="坐在屋頂上迎風微笑的人物" decoding="async">
           </div>
           <div class="layer layer-fg" data-layer="fg">
-            <img src="home/s2-fg.webp" alt="" aria-hidden="true" decoding="async">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="home/roof-leaves.webp?v=9"><img src="home/s2-fg.webp" alt="" aria-hidden="true" decoding="async"></picture>
           </div>
         </div>
       </section>
 
       <!-- Scene 3: 白天的九份 → 讀文章 -->
       <section class="scene" id="scene-jiufen" aria-label="白天的九份風景：讀文章" aria-hidden="true">
-        <img class="scene-backdrop" src="home/s3-sky.webp" alt="" aria-hidden="true" decoding="async">
         <div class="scene-frame">
           <div class="layer layer-sky" data-layer="sky">
-            <img src="home/s3-sky.webp" alt="" decoding="async">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="home/jiufen-wide.webp?v=8"><img src="home/s3-sky.webp" alt="" decoding="async"></picture>
           </div>
           <div class="layer layer-mid" data-layer="mid">
-            <img src="home/s3-mid.webp?v=5" alt="白天的九份山城、海灣與蜿蜒石道" decoding="async">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img src="home/s3-mid.webp?v=5" alt="白天的九份山城、海灣與蜿蜒石道" decoding="async"></picture>
           </div>
           <div class="layer layer-char" data-layer="char">
             <img src="home/s3-char.webp?v=5" alt="在九份山城上盪鞦韆的人物" decoding="async">
           </div>
           <div class="layer layer-fg" data-layer="fg">
-            <img src="home/s3-fg.webp?v=5" alt="" aria-hidden="true" decoding="async">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="home/jiufen-leaves.webp?v=9"><img src="home/s3-fg.webp?v=5" alt="" aria-hidden="true" decoding="async"></picture>
           </div>
         </div>
       </section>
 
       <!-- Scene 4: 楓樹鞦韆 → Threads -->
       <section class="scene" id="scene-maple" aria-label="楓樹鞦韆風景：看 Threads" aria-hidden="true">
-        <img class="scene-backdrop" src="home/swing-bg.webp?v=6" alt="" aria-hidden="true" decoding="async" loading="lazy">
         <div class="scene-frame">
           <div class="layer layer-sky" data-layer="sky">
-            <img src="home/swing-bg.webp?v=6" alt="月光下的楓樹與小鎮" decoding="async" loading="lazy">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="home/maple-wide.webp?v=8"><img src="home/swing-bg.webp?v=6" alt="月光下的楓樹與小鎮" decoding="async" loading="lazy"></picture>
           </div>
           <div class="layer layer-char" data-layer="sky">
             <img src="home/swing-char.webp?v=6" alt="在楓樹下盪鞦韆的人物" decoding="async" loading="lazy">
           </div>
           <div class="layer layer-fg" data-layer="fg">
-            <img src="home/swing-fg.webp?v=6" alt="" aria-hidden="true" decoding="async" loading="lazy">
+            <picture><source media="(min-aspect-ratio: 4/5)" srcset="home/maple-leaves.webp?v=9"><img src="home/swing-fg.webp?v=6" alt="" aria-hidden="true" decoding="async" loading="lazy"></picture>
           </div>
         </div>
       </section>
