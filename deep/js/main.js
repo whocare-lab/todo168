@@ -53,8 +53,8 @@ addEventListener('pointerdown',e=>{px=e.clientX;if(!e.target.closest('a,button')
 addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(d&&!e.target.closest?.('a,button')){e.preventDefault();scrollTo({top:Math.round(s+d)*innerHeight,behavior:calm?'auto':'smooth'})}});
 
 let last=0,slow=0,secH=1;
-function step(dt){const t=U.t.value+=dt*(calm?.25:1);
- const want=Math.max(0,Math.min(WORKS.length-1,scrollY/secH));s+=(want-s)*(1-Math.exp(-dt*3.4));look+=(lookT-look)*(1-Math.exp(-dt*4));pulse+=dt;U.pulse.value=pulse;
+function step(dt,realDt=dt){const t=U.t.value+=dt*(calm?.25:1);
+ const want=Math.max(0,Math.min(WORKS.length-1,scrollY/secH));s+=(want-s)*(1-Math.exp(-realDt*4.2));if(Math.abs(want-s)<.002)s=want;look+=(lookT-look)*(1-Math.exp(-realDt*4));pulse+=dt;U.pulse.value=pulse;
  const y=depthAt(s),end=Math.max(0,Math.min(1,s-5));
  cam.position.set(Math.sin(t*.21)*.12,y+Math.sin(t*.5)*.07,0);cam.rotation.set(-.02-end*(wide?.13:.34)+Math.sin(t*.33)*.006-Math.max(0,1-Math.abs(s-.45)*3)*.22,look+(wide?end*.19:0),Math.sin(t*.27)*.006,'YXZ');
  U.cy.value=cam.position.y;U.end.value=end;
@@ -63,10 +63,10 @@ function step(dt){const t=U.t.value+=dt*(calm?.25:1);
  $('#bar i').style.top=s/(WORKS.length-1)*100+'%';$('#dep').textContent=s<.4?(s<.2?UI[lang][mobile?'hint':'hintD']:UI[lang].sea):`${Math.round(-y)} m`;
  if(song.f)song.f.frequency.value=16000*Math.pow(.22,Math.min(1,s/4))*(1+end*3.5);
  r.render(scene,cam)}
-function loop(now){const dt=Math.min(.05,(now-last)/1000||.016);
+function loop(now){const rawMs=now-last;const dt=Math.min(.05,rawMs/1000||.016);const realDt=Math.min(.4,rawMs/1000||.016);
  // 跑不動時自動降低解析度
- if(now-last>34)slow++;else slow=Math.max(0,slow-.5);if(slow>50&&pr>.9){pr*=.85;slow=0;resize()}
- last=now;step(dt);requestAnimationFrame(loop)}
+ if(rawMs>34)slow+=Math.min(6,1+Math.floor((rawMs-34)/30));else slow=Math.max(0,slow-.5);if(slow>18&&pr>.55){pr=Math.max(.55,pr*.82);slow=0;resize()}
+ last=now;step(dt,realDt);requestAnimationFrame(loop)}
 
 $('#lang').onclick=()=>{lang=lang=='zh'?'en':'zh';try{localStorage.setItem('deep-lang',lang)}catch{}write();pulse=0;const f=()=>glyphs();(document.fonts?.load(lang=='zh'?'700 98px "Noto Serif TC"':'600 126px "Cormorant Garamond"',GLYPH[lang])||Promise.resolve()).then(f,f)};
 write();ow=innerWidth;resize();
