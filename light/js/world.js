@@ -19,12 +19,15 @@ export class World{
   this.arts={};this.floors=[];this.envMats={};this.time={value:0};this.pr=Math.min(devicePixelRatio||1,mobile?2:1.75);
   this.onP=onProgress;this.tx={};this.grade=new T.Vector3(1,1,1);
  }
- tick(n){this.done=(this.done||0)+n;this.onP(Math.min(1,this.done/this.total))}
+ /* 進度：下載占 62%，其餘留給組裝；手機每忙約 45 毫秒就喘一口氣，畫面才不會凍住 */
+ tick(n){this.done=(this.done||0)+n;this.prog(Math.min(1,this.done/this.total)*.62)}
+ prog(p){this.pmax=Math.max(this.pmax||0,p);this.onP(this.pmax)}
+ async breathe(force){const n=performance.now();if(!force&&n-(this.bt||0)<45)return;await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f));setTimeout(f,80)});this.bt=performance.now()}
  img(url,srgb,rep=true){
   const t=new T.Texture();t.flipY=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;
   t.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());
   const im=new Image();im.decoding='async';im.src=url;this.total+=1;
-  this.jobs.push(new Promise((ok)=>{im.onload=()=>{t.image=im;t.needsUpdate=true;this.tick(1);ok()};im.onerror=()=>{this.tick(1);ok()}}));return t}
+  this.jobs.push(new Promise((ok)=>{im.onload=async()=>{try{await im.decode()}catch{}t.image=im;t.needsUpdate=true;this.tick(1);ok()};im.onerror=()=>{this.tick(1);ok()}}));return t}
  /* 作品圖：先進場，圖在背後依走到的順序補上 */
  later(url,room){const t=new T.Texture();t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());(this.queue??=[]).push({url,room,t});return t}
  async hang(){const q=this.queue||[],one=j=>new Promise(ok=>{const im=new Image();im.decoding='async';im.onload=()=>{j.t.image=im;j.t.needsUpdate=true;ok()};im.onerror=()=>{if(j.re)return ok();j.re=1;setTimeout(()=>im.src=j.url+'?r=1',1500)};im.src=j.url});
@@ -56,7 +59,7 @@ export class World{
   this.clones=[];
   const D=await bin;const rd=(p,n,s)=>{const o=s==1?new Uint8Array(n):s==2?new Uint16Array(n):new Uint32Array(n),b=new Uint8Array(o.buffer);for(let k=0;k<s;k++)for(let i=0;i<n;i++)b[i*s+k]=D[p+k*n+i];return o};
   const un=(a,sg)=>{const o=sg?new Int8Array(a.length):a;let v=0;for(let i=0;i<a.length;i++){v+=a[i];o[i]=v}return o};
-  for(const m of MODEL){
+  for(const m of MODEL){await this.breathe();
    let p=m.at;const n=m.v,rk=m.m=='rock',ch=[];const u16=()=>{ch.push(un(rd(p,n,2)));p+=n*2},u8=s=>{ch.push(un(rd(p,n,1),s));p+=n};
    for(let k=0;k<3;k++)u16();for(let k=0;k<3;k++)u8(1);if(rk)for(let k=0;k<5;k++)u8();else for(let k=0;k<2+m.l*2;k++)u16();
    const is=n>65535?4:2,id=rd(p,m.i,is);let hi=0;for(let i=0;i<m.i;i++){const c=id[i];id[i]=hi-c;if(c==0)hi++}
@@ -86,8 +89,19 @@ export class World{
   this.extras();this.life=creatures(this,mobile);
   await Promise.all(this.jobs);
   for(const[c,t]of this.clones){c.image=t.image;c.needsUpdate=true}
-  this.resize();this.r.compile(this.scene,this.cam);
+  this.resize();await this.warm();
  }
+ /* 進場前的準備，一小段一小段做：貼圖逐張送進顯示晶片，再編譯光影。
+    先掛上同尺寸的空白反射、對著實際的畫布編譯，之後就不必重編一次 */
+ async warm(){const r=this.r,set=new Set;
+  const tx=[...this.clones.map(c=>c[0]),...Object.values(this.tx).flatMap(t=>Object.values(t))];this.scene.traverse(o=>{for(const m of [o.material].flat())if(m)for(const k of ['map','normalMap','roughnessMap','lightMap'])if(m[k]?.image)tx.push(m[k])});
+  for(const t of tx)if(t.image)set.add(t);let i=0;for(const t of set){r.initTexture(t);this.prog(.62+.13*++i/set.size);await this.breathe()}
+  this.pm=new T.PMREMGenerator(r);this.crt=new T.WebGLCubeRenderTarget(mobile?128:192,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+  this.envTb=this.pm.fromScene(this.studio(),.02).texture;const e0=this.pm.fromCubemap(this.crt.texture).texture;for(const z in this.envMats)for(const m of this.envMats[z])m.envMap=z=='tb'?this.envTb:e0;
+  await this.breathe(1);r.setRenderTarget(this.rt);for(const z of ZONES){r.compile(this.zone[z],this.cam,this.scene);await this.breathe()}r.compile(this.scene,this.cam);const P0=this.post;for(const m of [P0.dn,P0.up]){P0.q.material=m;r.compile(P0.s,P0.c)}r.setRenderTarget(null);P0.q.material=P0.fin;r.compile(P0.s,P0.c);
+  const t0=performance.now();for(;;){const P=r.info.programs,k=P.filter(p=>p.isReady()).length;this.prog(.75+.09*k/P.length);if(k==P.length||performance.now()-t0>15e3)break;await this.breathe(1)}}
+ studio(){const st=new T.Scene();const bx=(w,h,x,y,z,c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);st.add(m)};
+  st.add(new T.Mesh(new T.SphereGeometry(20),new T.MeshBasicMaterial({color:new T.Color('#a07850').multiplyScalar(.30),side:T.BackSide})));bx(7,9,0,9,-1,'#ffdca8',4.0);bx(4,6,-8,3,6,'#ffd09a',6.5);bx(3,7,8,2,3,'#fff0dc',4);bx(9,1.2,0,1,9,'#ffffff',2.6);bx(14,14,0,-6,0,'#8d4a35',.5);return st}
  /* 新展品沿用舊展品的屏風、金框與說明牌架：從同一展區的模型取出那幾塊，轉到新位置 */
  copyStand(a,s){const M=(q,l)=>{const n=V(q.nx,q.ny),x=new T.Vector3(0,1,0).cross(n);return new T.Matrix4().makeBasis(x,new T.Vector3(0,1,0),n).setPosition(l?V(q.lx,q.ly,0):V(q.x,q.y,0))};
   const S=M(s),P=M(s,1),iS=S.clone().invert(),iP=P.clone().invert(),tS=M(a).multiply(iS),tP=M(a,1).multiply(iP),v=new T.Vector3,c=new T.Vector3;
@@ -172,12 +186,14 @@ export class World{
   return{q,s,c,dn,up,fin}}
  pass(m,to){this.post.q.material=m;this.r.setRenderTarget(to);this.r.render(this.post.s,this.post.c)}
  // 反射探針：開場時在每一區拍一次環境
- async probes(step){const pm=new T.PMREMGenerator(this.r);this.tb.visible=false;this.life.hide(true);
-  const rt=new T.WebGLCubeRenderTarget(mobile?128:192,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),cc=new T.CubeCamera(.1,900,rt);this.scene.add(cc);
-  for(const z of ZONES){cc.position.copy(V(...PROBE[z]));this.show(z);this.glass.visible=z!='street';cc.update(this.r,this.scene);const e=pm.fromCubemap(rt.texture).texture;for(const m of this.envMats[z]||[]){m.envMap=e;m.envMapIntensity=m.metalness>.6?2.3:m.metalness>.1?1.5:.55;m.needsUpdate=true}await step()}
-  const st=new T.Scene();const bx=(w,h,x,y,z,c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);st.add(m)};
-  st.add(new T.Mesh(new T.SphereGeometry(20),new T.MeshBasicMaterial({color:new T.Color('#a07850').multiplyScalar(.30),side:T.BackSide})));bx(7,9,0,9,-1,'#ffdca8',4.0);bx(4,6,-8,3,6,'#ffd09a',6.5);bx(3,7,8,2,3,'#fff0dc',4);bx(9,1.2,0,1,9,'#ffffff',2.6);bx(14,14,0,-6,0,'#8d4a35',.5);
-  const e=pm.fromScene(st,.02).texture;for(const m of this.envMats.tb||[]){m.envMap=e;m.envMapIntensity=1;m.needsUpdate=true}
+ /* 等顯示晶片把手上的工作做完，再交下一批 */
+ async drain(){const g=this.r.getContext(),f=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();for(let i=0;i<150;i++){await this.breathe(1);const s=g.clientWaitSync(f,0,0);if(s!=g.TIMEOUT_EXPIRED)break}g.deleteSync(f)}
+ async probes(){const r=this.r,pm=this.pm,rt=this.crt;this.tb.visible=false;this.life.hide(true);
+  const cc=new T.CubeCamera(.1,900,rt);cc.coordinateSystem=r.coordinateSystem;cc.updateCoordinateSystem();this.scene.add(cc);let n=0;
+  for(const z of ZONES){cc.position.copy(V(...PROBE[z]));cc.updateMatrixWorld(true);this.show(z);this.glass.visible=z!='street';
+   for(let f=0;f<6;f++){rt.texture.generateMipmaps=f==5;r.setRenderTarget(rt,f);r.render(this.scene,cc.children[f]);this.prog(.84+.14*++n/48);await this.breathe()}
+   r.setRenderTarget(null);const e=pm.fromCubemap(rt.texture).texture;for(const m of this.envMats[z]||[]){m.envMap=e;m.envMapIntensity=m.metalness>.6?2.3:m.metalness>.1?1.5:.55}await this.drain()}
+  for(const m of this.envMats.tb||[])m.envMapIntensity=1;
   this.glass.visible=true;this.tb.visible=true;this.life.hide(false);this.scene.remove(cc);rt.dispose();pm.dispose()}
  show(z){const v=new Set([z,...SEE[z]]);for(const k of ZONES)this.zone[k].visible=v.has(k);this.skyG.visible=[...v].some(k=>SKY.has(k));this.vis=v}
  zoneAt(x,y){if(y<.22)return'street';if(Math.abs(x)<6.3&&y<14)return'hall';if(x>=-15.4&&x<11.4&&y>38.8)return'arcade';if(x>=11.4&&y>18)return'gorge';if(x>6.3&&y<=18)return'lantern';if(x<-15.4&&y>38||x<-19.3&&y>28)return'sea';if(Math.hypot((x+14.5)/8.6,(y-24.5)/7.6)<1.1||x<-14)return'vein';return'mine'}
