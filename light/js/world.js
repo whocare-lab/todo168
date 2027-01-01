@@ -67,7 +67,7 @@ export class World{
    const uv=new Float32Array(n*2);for(let i=0;i<n;i++)for(let k=0;k<2;k++)uv[i*2+k]=m.um[k]+ch[6+k][i]/65535*m.us[k];g.setAttribute('uv',new T.BufferAttribute(uv,2));
    if(m.l){const u=new Uint16Array(n*2);for(let i=0;i<n;i++){u[i*2]=ch[8][i];u[i*2+1]=ch[9][i]}g.setAttribute('uv1',new T.BufferAttribute(u,2,true))}
    const tb=m.o.startsWith('tb_'),z=tb?'hall':m.o.startsWith('door')||m.o=='far'?'street':m.o.split('_')[1];
-   const me=new T.Mesh(g,mat(m.m,tb?'tb':m.o,tb?'tb':z));me.matrixAutoUpdate=false;
+   const me=new T.Mesh(g,mat(m.m,tb?'tb':m.o,tb?'tb':z));me.matrixAutoUpdate=false;me.userData.m=m.m;
    if(L.materials[m.m].floor){this.floors.push(me);me.userData.floor=1}
    if(tb){const k=m.o.slice(3);if(!this.pieces[k]){this.pieces[k]=new T.Group();this.pieces[k].name=k}this.pieces[k].add(me)}
    else if(m.o=='door_sign'){g.dispose()}
@@ -80,13 +80,20 @@ export class World{
    const me=new T.Mesh(new T.PlaneGeometry(a.w,a.h),new T.MeshBasicMaterial({map:tex}));me.position.copy(V(a.x,a.y,a.z)).addScaledVector(n,a.off+.012);me.rotation.y=Math.atan2(n.x,n.z);me.userData.art=t.id;
    me.material.onBeforeCompile=s=>{s.uniforms.uHot=me.userData.hot={value:0};s.fragmentShader='uniform float uHot;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n vec2 q=vMapUv-vec2(.5,.62);diffuseColor.rgb*=mix(1.13-dot(q,q)*.62,1.04,uHot)*vec3(1.02,.99,.95);')};
    this.zone[a.room].add(me);this.arts[t.id]={...a,t,c,mesh:me,tex,n};
-   const k=i++,g=new T.PlaneGeometry(.335,.251),u=g.attributes.uv;for(let j=0;j<4;j++)u.setXY(j,(k%8+u.getX(j))/8,(Math.floor(k/8)*192+(1-u.getY(j))*192)/1024);
-   const lb=new T.Mesh(g,this.lbM??=new T.MeshBasicMaterial({map:this.labels,color:0xe6d8c0})),X=new T.Vector3(0,1,0).cross(n),N=n.clone().multiplyScalar(.825).add(new T.Vector3(0,.565,0)).normalize();lb.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,N.clone().cross(X),N));lb.position.copy(V(a.lx,a.ly,a.lz)).addScaledVector(N,.0125);lb.userData.art=t.id;this.zone[a.room].add(lb)}
+   if(a.like)this.copyStand(a,L.arts.find(q=>q.id==a.like));
+   const k=t.plate?0:i++,g=new T.PlaneGeometry(.335,.251),u=g.attributes.uv;for(let j=0;j<4;j++)t.plate?u.setXY(j,u.getX(j),1-u.getY(j)):u.setXY(j,(k%8+u.getX(j))/8,(Math.floor(k/8)*192+(1-u.getY(j))*192)/1024);
+   const lb=new T.Mesh(g,t.plate?new T.MeshBasicMaterial({map:this.img(`tex/plate-${t.id}.webp`,1,false),color:0xe6d8c0}):this.lbM??=new T.MeshBasicMaterial({map:this.labels,color:0xe6d8c0})),X=new T.Vector3(0,1,0).cross(n),N=n.clone().multiplyScalar(.825).add(new T.Vector3(0,.565,0)).normalize();lb.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,N.clone().cross(X),N));lb.position.copy(V(a.lx,a.ly,a.lz)).addScaledVector(N,.0125);lb.userData.art=t.id;this.zone[a.room].add(lb)}
   this.extras();this.life=creatures(this,mobile);
   await Promise.all(this.jobs);
   for(const[c,t]of this.clones){c.image=t.image;c.needsUpdate=true}
   this.resize();this.r.compile(this.scene,this.cam);
  }
+ /* 新展品沿用舊展品的屏風、金框與說明牌架：從同一展區的模型取出那幾塊，轉到新位置 */
+ copyStand(a,s){const M=(q,l)=>{const n=V(q.nx,q.ny),x=new T.Vector3(0,1,0).cross(n);return new T.Matrix4().makeBasis(x,new T.Vector3(0,1,0),n).setPosition(l?V(q.lx,q.ly,0):V(q.x,q.y,0))};
+  const S=M(s),P=M(s,1),iS=S.clone().invert(),iP=P.clone().invert(),tS=M(a).multiply(iS),tP=M(a,1).multiply(iP),v=new T.Vector3,c=new T.Vector3;
+  for(const o of [...this.zone[s.room].children]){if(!o.isMesh||o.userData.art||!['silkblk','goldp','brass'].includes(o.userData.m))continue;const g=o.geometry,p=g.attributes.position,ix=g.index.array,A=[],B=[];
+   for(let i=0;i<ix.length;i+=3){c.set(0,0,0);for(let k=0;k<3;k++)c.add(v.fromBufferAttribute(p,ix[i+k]));c.divideScalar(3);v.copy(c).applyMatrix4(iS);if(Math.abs(v.x)<1.42&&Math.abs(v.z)<.9)A.push(ix[i],ix[i+1],ix[i+2]);else{v.copy(c).applyMatrix4(iP);if(Math.hypot(v.x,v.z)<.3)B.push(ix[i],ix[i+1],ix[i+2])}}
+   for(const[I,m]of[[A,tS],[B,tP]])if(I.length){const h=g.clone();h.setIndex(I);const k=h.toNonIndexed();h.dispose();k.applyMatrix4(m);const q=new T.Mesh(k,o.material);q.matrixAutoUpdate=false;this.zone[a.room].add(q)}}}
  rockMat(R,z){const M=new T.MeshStandardMaterial({color:0xffffff,roughness:.7,metalness:0});(this.envMats[z]??=[]).push(M);const t=this.tx.rock,U={tC:{value:t.c},tN:{value:t.n},uT:this.time,uK:{value:R*Math.PI*this.expo(z)}};
   M.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='attribute vec4 aL,aW;varying vec3 vL,vP,vG;varying vec2 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vL=aL.rgb*aL.rgb;vW=aW.xy;vP=position;vG=normalize(normal);');
    s.fragmentShader=`uniform sampler2D tC,tN;uniform float uT,uK;varying vec3 vL,vP,vG;varying vec2 vW;vec3 gE;float gM;
