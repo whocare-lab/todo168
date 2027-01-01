@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><link rel="artifact-thumbnail" href="tex/poster.jpg"><link rel="icon" href="tex/icon.png">
 <title>枕著光飛翔</title><script>if(self!==top)try{if(top.location.pathname.startsWith('/light/'))top.postMessage('back-to-light',location.origin)}catch{}</script>
-<meta name="claude:search" content="枕著光飛翔：可以走進去的沉浸式 3D 夜間藝術展。從九份老街入山，沿環形地道走過藻井殿、礦坑道、礦脈洞窟、海蝕洞、紅磚花磚拱廊、大理石峽谷和天燈穹洞，欣賞四十一件作品。一隻光點組成的貓帶路，按鈕是貓掌肉球，海面夜空有星光巨鯨。">
+<meta name="claude:search" content="枕著光飛翔：可以走進去的沉浸式 3D 夜間藝術展。從九份老街入山，沿環形地道走過藻井殿、礦坑道、礦脈洞窟、海蝕洞、紅磚花磚拱廊、大理石峽谷和天燈穹洞，欣賞四十二件作品。一隻光點組成的貓帶路，按鈕是貓掌肉球，海面夜空有星光巨鯨。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta property="og:title" content="枕著光飛翔"><meta property="og:description" content="從九份老街走進山裡，看四十一件作品發光。"><meta property="og:type" content="website"><meta property="og:image" content="https://todo168.org/light/tex/poster.jpg">
+<meta property="og:title" content="枕著光飛翔"><meta property="og:description" content="從九份老街走進山裡，看四十二件作品發光。"><meta property="og:type" content="website"><meta property="og:image" content="https://todo168.org/light/tex/poster.jpg">
 <meta name="theme-color" content="#080b14">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -86,7 +86,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffd0
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="bn" cx=".38" cy=".26" r=".85"><stop offset="0" stop-color="#ffd8ce"/><stop offset=".45" stop-color="#f7a898"/><stop offset="1" stop-color="#de7164"/></radialGradient>
 <symbol id="cat" viewBox="0 0 120 108" overflow="visible"><path class="fur" d="M60 6C76 2 92 8 98 22 112 24 120 38 116 54 118 84 96 106 60 106S2 84 4 54C0 38 8 24 22 22 28 8 44 2 60 6Z"/></symbol></defs></svg>
 <canvas id="c" tabindex="0" role="application" aria-label="沉浸式 3D 展覽。方向鍵行走，拖曳轉頭；也可以從作品目錄挑選。"></canvas><div id="fade"></div>
-<section id="intro"><h1>枕著光飛翔</h1><p>九份因礦而生。今夜燈還亮著，跟著一隻貓走進山裡，看四十一件作品在石壁之間發光。</p>
+<section id="intro"><h1>枕著光飛翔</h1><p>九份因礦而生。今夜燈還亮著，跟著一隻貓走進山裡，看四十二件作品在石壁之間發光。</p>
 <div class="row"><button class="paw" id="enter" disabled><svg viewBox="0 0 120 108"><use href="#cat"/><g class="t"><ellipse class="bean" cx="23" cy="44" rx="11" ry="15" transform="rotate(-22 23 44)"/><ellipse class="bean" cx="46" cy="25" rx="11.5" ry="15.5" transform="rotate(-7 46 25)"/><ellipse class="bean" cx="74" cy="25" rx="11.5" ry="15.5" transform="rotate(7 74 25)"/><ellipse class="bean" cx="97" cy="44" rx="11" ry="15" transform="rotate(22 97 44)"/></g><path class="bean m" d="M60 47C80 47 100 68 98 84 96 99 78 98 60 98S24 99 22 84C20 68 40 47 60 47Z"/></svg><span>推門入山</span></button><div class="txt2"><button id="stroll" disabled>先在老街走走</button><button id="aslist">翻閱作品目錄</button></div></div><p id="ld" role="status">山城點燈中…</p></section>
 <a id="sta" href="/station/" aria-label="回到光之驛">車站</a><div id="room" aria-live="polite"><h2></h2><p></p></div>
 <div id="joy" hidden aria-hidden="true"><i><svg viewBox="0 0 44 44"><g fill="#f7a898"><ellipse cx="22" cy="28" rx="12" ry="10"/><ellipse cx="8" cy="17" rx="4.5" ry="6"/><ellipse cx="17" cy="9" rx="4.5" ry="6.2"/><ellipse cx="27" cy="9" rx="4.5" ry="6.2"/><ellipse cx="36" cy="17" rx="4.5" ry="6"/></g></svg></i></div><button id="swap" hidden aria-label="換一隻貓帶路"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M6 20 8 3 18 9H30L40 3 42 20C44 34 34 41 24 41S4 34 6 20Z" fill="#451710"/><g fill="#ffd98f"><circle cx="16" cy="23" r="4.6"/><circle cx="32" cy="23" r="4.6"/></g><g fill="#1b0b07"><circle cx="16" cy="23" r="2.5"/><circle cx="32" cy="23" r="2.5"/></g><path d="M22 30h4l-2 2.4z" fill="#f7a898"/></svg><span>換貓</span></button><div id="hint" hidden></div>
