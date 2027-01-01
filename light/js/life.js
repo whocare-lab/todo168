@@ -8,15 +8,27 @@ const PV='attribute vec4 aS;uniform float t,h,k;varying vec3 c;varying float a;'
 function points(pos,aS,vs,size,col){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aS',new T.Float32BufferAttribute(aS,4));
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0},h:{value:800},k:{value:1},w:{value:0},s:{value:0}},vertexShader:PV+'uniform float w,s;void main(){vec3 p=position;float z=1.;'+vs+`vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(h*${size}*z*(.6+aS.w)/-v.z,1.,46.);gl_Position=projectionMatrix*v;}`,fragmentShader:'varying vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c*a*pow(max(0.,1.-d*2.),1.6),1.);}'});
  const p=new T.Points(g,m);p.frustumCulled=false;return p}
+/* 座頭鯨的體型：剖面曲線放樣；胸鰭與尾鰭另算。鼻端朝 +x，身長 13 */
+const HB=(()=>{const K=[0,.02,.06,.12,.2,.28,.36,.45,.55,.65,.75,.84,.91,.96,1],WD=[.02,.30,.55,.80,1.02,1.16,1.20,1.14,.98,.76,.54,.35,.22,.14,.10],TP=[.01,.13,.24,.36,.52,.68,.76,.78,.72,.60,.46,.33,.24,.18,.10],BT=[.02,.26,.52,.84,1.14,1.26,1.20,1.02,.80,.60,.44,.32,.24,.18,.10],CY=[-.10,-.08,-.04,0,.04,.06,.06,.06,.08,.12,.17,.20,.21,.20,.20];
+ const at=(A,u)=>{u=Math.max(0,Math.min(1,u));let i=0;while(i<13&&K[i+1]<u)i++;const f=(u-K[i])/(K[i+1]-K[i]),a=A[Math.max(0,i-1)],b=A[i],c=A[i+1],d=A[Math.min(14,i+2)],m0=(c-a)/2,m1=(d-b)/2,f2=f*f,f3=f2*f;return(2*f3-3*f2+1)*b+(f3-2*f2+f)*m0+(-2*f3+3*f2)*c+(f3-f2)*m1};
+ const body=(u,v)=>{const a=v*Math.PI*2,c=Math.cos(a);let y=c*(c>0?at(TP,u):at(BT,u))+at(CY,u);if(c>0){const d=(u-.655)/.045;y+=Math.max(0,1-Math.abs(d>0?d*.55:d))**1.4*.46*Math.pow(c,26)}return[(.5-u)*13,y,Math.sin(a)*at(WD,u)]};
+ const nrm=(u,v)=>{const e=.004,S=(a,b)=>a.map((x,i)=>x-b[i]),a=S(body(u+e,v),body(u-e,v)),b=S(body(u,v+e),body(u,v-e)),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],P=body(u,v),l=Math.hypot(...n)||1,s=n[1]*(P[1]-at(CY,u))+n[2]*P[2]<0?-1:1;return n.map(x=>x/l*s)};
+ const pec=(a,b,sd)=>{const ch=(.95*(1-a)**.55+.10)*(1-a**7*.85);return[2.55-a*1.75-a*a*1.15-(b-.12)*ch,-.62-a*1.15-Math.sin(a*2.6)*.18,(.82+a*3.7)*sd]};
+ const fluke=(a,b,sd)=>{const ch=1.55*(1-a)**.72*(1-.22*Math.exp(-a*9))+.05;return[-6.15-a*1.05-a*a*.95-b*ch*(.72+.28*a),.2+a*.1,sd*(.05+a*2.65)]};
+ return{body,nrm,pec,fluke}})();
 export function creatures(W,mobile){
  const upd=[],hid=[],q=mobile?.6:1,H=()=>W.H*(1/(2*Math.tan(W.cam.fov*Math.PI/360)));
  const RM=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
  /* 巨鯨：身長約 60 公尺，繞著海面夜空慢慢游 */
- for(const wi of[0,1]){const p=[],a=[];const N=(wi?5200:9000)*q|0;const body=u=>{const w=Math.pow(Math.sin(Math.PI*Math.pow(Math.min(1,u*.97+.015),.62)),.8);return u>.8?w*(1-(u-.8)*2.6)+.05:w};
-  for(let i=0;i<N;i++){const u=Math.random(),th=R(Math.PI*2),r=body(u)*5.4,belly=Math.sin(th)<0;p.push((u-.5)*46,Math.sin(th)*r*(belly?.82:.95),Math.cos(th)*r);a.push(u,belly?1:0,Math.random(),Math.random())}
-  for(let i=0;i<1500*q;i++){const s=Math.random()<.5?-1:1,u=Math.random(),v=R(1,-1);p.push(22+u*7+Math.abs(v)*.6,0,s*(u*9.5)+v*(1-u)*2.6);a.push(1.1+u*.2,.4,Math.random(),Math.random())}
-  for(let i=0;i<1300*q;i++){const s=Math.random()<.5?-1:1,u=Math.random(),v=R(1,-1);p.push(-9+u*7+v*(1-u*.7)*2.2,-2.6-u*3.4,s*(4.2+u*8.5));a.push(.32,.6,Math.random(),Math.random()+u*.2)}
-  const w=points(p,a,'float u=aS.x;float wv=sin(t*.55-u*3.4)*(.4+u*u*5.2);p.y+=wv;p.y+=(abs(p.z)>4.?sin(t*.8)*(abs(p.z)-4.)*.22*(1.-step(1.,u)):0.);float gr=aS.y>.5?.55+.45*sin(position.z*7.):1.;float sp=pow(.5+.5*sin(t*(.6+aS.z*1.8)+aS.z*40.),3.);c=mix(vec3(.16,.42,.75),vec3(.75,.92,1.),aS.z*aS.z)*(aS.y>.5?1.15*gr:.75);a=(.34+.95*sp)*k;',.20);w.name='whale';w.scale.setScalar(wi?.62:1.25);W.skyG.add(w);hid.push(w);
+ for(const wi of[0,1]){const p=[],a=[],nr=[],sk=46/13,d=(wi?.15:.108)/Math.sqrt(q),put=(P,n,u,b,k=Math.random())=>{p.push(-P[0]*sk,P[1]*sk*1.14,P[2]*sk*1.1);nr.push(-n[0],n[1],n[2]);a.push(u,b,Math.random(),k)};
+  // 座頭鯨：光點等距排在立體表面上，像燈光陣列；鰭緣、背脊、喉溝另外描亮
+  const nu=Math.round(13/d);for(let i=1;i<nu;i++){const u=i/nu;let L=0,z=HB.body(u,0);for(let j=1;j<=48;j++){const r=HB.body(u,j/48);L+=Math.hypot(r[1]-z[1],r[2]-z[2]);z=r}const m=Math.max(4,Math.round(L/d));for(let j=0;j<m;j++){const v=(j+(i%2)*.5)/m,b=.5-Math.abs(v-.5);if(u<.4&&b>.33)continue;put(HB.body(u,v),HB.nrm(u,v),u,b>.3?.8:0,Math.random()*.55)}}
+  const line=(f,cb,gap=d*.55)=>{let z=f(0),c=0;for(let i=0;i<=300;i++){const r=f(i/300);c+=Math.hypot(r[0]-z[0],r[1]-z[1],r[2]-z[2]);z=r;if(c>=gap||!i){c=0;cb(r,i/300)}}};
+  for(let k=0;k<11;k++){const v=.5+(k/10-.5)*.33,e=.4-Math.abs(k/10-.5)*.12,f=x=>.035+x*(e-.035);line(x=>HB.body(f(x),v),(P,x)=>put(P,HB.nrm(f(x),v),f(x),1,.7),d*.7)}
+  line(x=>HB.body(.02+x*.96,0),(P,x)=>put(P,[0,1,0],.02+x*.96,.5,.5));
+  for(const sd of[1,-1]){const e=sd>0?.292:.708;for(let k=0;k<5;k++)put(HB.body(.175,e),HB.nrm(.175,e),.175,1,1.2);
+   for(const[f,L,U]of[[HB.pec,4.6,()=>.32],[HB.fluke,3.4,x=>1.02+x*.2]]){for(const b of[0,1])line(x=>f(x,b,sd),(P,x)=>put(P,[0,0,0],U(x),.9,.75));const na=Math.round(L/d);for(let i=1;i<na;i++){const x=i/na,A=f(x,0,sd),B=f(x,1,sd),m=Math.floor(Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])/d);for(let j=1;j<m;j++)put(f(x,(j+(i%2)*.5-.25)/m,sd),[0,0,0],U(x),.5,Math.random()*.5)}}}
+  const w=points(p,a,'float u=aS.x;float wv=sin(t*.55-u*3.4)*(.4+u*u*5.2);p.y+=wv;p.y+=(abs(p.z)>4.?sin(t*.8)*(abs(p.z)-4.)*.22*(1.-step(1.,u)):0.);float sp=pow(.5+.5*sin(t*(.6+aS.z*1.8)+aS.z*40.),3.);float fc=dot(nr,nr)<.5?.9:smoothstep(-.12,.3,dot(normalize(normalMatrix*nr),normalize(-(modelViewMatrix*vec4(p,1.)).xyz)));c=mix(vec3(.16,.42,.75),vec3(.75,.92,1.),max(aS.z*aS.z*.8,aS.y*.42))*(1.+aS.y*.3);a=(.62+.6*sp)*k*mix(.06,1.,fc);',.20);w.geometry.setAttribute('nr',new T.Float32BufferAttribute(nr,3));w.material.vertexShader='attribute vec3 nr;'+w.material.vertexShader;w.name='whale';w.scale.setScalar(wi?.62:1.25);W.skyG.add(w);hid.push(w);
   upd.push((dt,t)=>{const a=t*.021-1.72+wi*3.0,rx=115,ry=125;const x=-62+Math.cos(a)*rx,y=-52+Math.sin(a)*ry;w.position.copy(V(x,y,(wi?30:44)+Math.sin(t*.09+wi)*7));const dx=-Math.sin(a)*rx,dy=Math.cos(a)*ry;w.rotation.set(0,Math.atan2(-(-dy),dx)+Math.PI,Math.sin(t*.13)*.06);w.material.uniforms.h.value=H()*2.6})}
  /* 光之貓：外型與神態在 cat.js；這裡管帶路、避牆與腳印 */
  {const catRoot=new T.Group();catRoot.name='cat';catRoot.scale.setScalar(1.9);
