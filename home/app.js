@@ -306,7 +306,7 @@
 
   // Keyboard navigation
   window.addEventListener('keydown', (e) => {
-    if (card.open || !welcome.hidden) return;
+    if (card.open || pick.open || !welcome.hidden) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       goTo(activeIndex - 1);
@@ -404,6 +404,27 @@
   document.getElementById('cardOpen').addEventListener('click', () => card.showModal());
   document.getElementById('cardClose').addEventListener('click', () => card.close());
   card.addEventListener('click', (e) => { if (e.target === card) card.close(); });
+
+  // 抽一篇：整副洗牌後依序抽，抽完才重洗，不會連續重複
+  const pick = document.getElementById('pick');
+  const pickBody = document.getElementById('pickBody');
+  let deck = [];
+  function draw() {
+    if (!deck.length) {
+      const last = document.getElementById('pickRead').href;
+      deck = window.ARTICLES.map((a) => [Math.random(), a]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+      if (last.endsWith(deck[deck.length - 1][0])) deck.unshift(deck.pop());
+    }
+    const [id, cat, title] = deck.pop();
+    document.getElementById('pickCat').textContent = cat;
+    document.getElementById('pickTitle').textContent = title;
+    document.getElementById('pickRead').href = `https://vocus.cc/article/${id}`;
+    if (!reduceMotion) pickBody.animate([{ opacity: 0, transform: 'translateY(14px) rotate(-1.5deg)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  document.getElementById('pickOpen').addEventListener('click', () => { draw(); pick.showModal(); });
+  document.getElementById('pickNext').addEventListener('click', draw);
+  document.getElementById('pickClose').addEventListener('click', () => pick.close());
+  pick.addEventListener('click', (e) => { if (e.target === pick) pick.close(); });
 
   // Initialize
   goTo(readInitialScene(), true);

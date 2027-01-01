@@ -757,3 +757,37 @@ button.brand-row:focus-visible { outline: 2px solid var(--gold); outline-offset:
   .stage[data-scene="0"] .cta-btn:not(:hover):not(:active) { animation: ticket-sway 5.4s ease-in-out infinite; }
   @keyframes ticket-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(0.8deg); } }
 }
+
+/* ====== 抽一篇 ====== */
+button.social-link { font: inherit; cursor: pointer; }
+.pick-btn { white-space: nowrap; }
+@media (max-width: 420px) { .site-footer { gap: 8px; } .social-link { padding-left: 11px; padding-right: 11px; white-space: nowrap; } }
+.pick {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(360px, calc(100vw - 40px));
+  height: fit-content;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 30px 26px 20px;
+  border: 0;
+  border-radius: 6px;
+  color: #2c2017;
+  text-align: center;
+  background:
+    repeating-radial-gradient(circle at 12% 120%, rgba(168, 69, 42, 0.09) 0 1px, transparent 1px 7px),
+    repeating-radial-gradient(circle at 92% -20%, rgba(168, 69, 42, 0.09) 0 1px, transparent 1px 7px),
+    linear-gradient(160deg, #f9f0d9, #ecdfbe);
+  box-shadow: 0 24px 60px rgba(14, 14, 26, 0.6), 0 0 60px rgba(255, 208, 130, 0.3);
+}
+.pick::backdrop { background: rgba(22, 27, 48, 0.66); }
+.pick-from { font: 700 15px/1.5 var(--font-sans); color: #a8452a; }
+.pick-body { min-height: 196px; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 14px 0; }
+.pick-cat { font: 500 14px/1.5 var(--font-sans); color: #6a5138; }
+.pick h2 { font: 900 23px/1.5 var(--font-serif); text-wrap: balance; }
+.pick-read { display: block; padding: 13px; border-radius: 999px; background: #b7452a; color: #fffaf0; font: 900 17px/1.4 var(--font-serif); letter-spacing: 0.08em; text-decoration: none; }
+.pick-read:hover { background: #9c3921; }
+.pick-more { display: flex; justify-content: space-between; margin-top: 8px; }
+.pick-more > * { min-height: 44px; padding: 10px 8px; border: 0; background: none; color: #5c4b41; font: 700 15px/1.6 var(--font-sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pick :focus-visible { outline: 3px solid #2c6876; outline-offset: 2px; }
