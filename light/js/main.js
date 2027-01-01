@@ -41,7 +41,7 @@ function hideCard(){$('#card').classList.remove('on');$('#hud').classList.remove
 const sib=d=>{const i=ALL.findIndex(t=>t.id==(st.focus||st.want||st.last||ALL[ALL.length-1].id));return ALL[(i+d+ALL.length)%ALL.length].id};
 const nav=(d)=>{const id=sib(d);st.last=id;if(W?.dead)show(id);else goArt(id)};
 /* 開啟鑑賞：在原地翻開立體書，不離開展場 */
-const book=new Book(ALL,RM,{open(){stopTour();stopVid();snd.paw()},turn(){snd.paw()},close(id,from){snd.paw();if(id!=from){st.last=id;if(W?.dead)show(id);else goArt(id)}else if(!W?.dead&&st.focus==id)play(id)}});
+const book=new Book(ALL,RM,{read(on){if(!snd.c)return;if(on){snd.el.pause();snd.c.suspend().catch(()=>{})}else{snd.c.resume().catch(()=>{});snd.play()}},open(){stopTour();stopVid();snd.paw()},turn(){snd.paw()},close(id,from){snd.paw();if(id!=from){st.last=id;if(W?.dead)show(id);else goArt(id)}else if(!W?.dead&&st.focus==id)play(id)}});
 $('#open').onclick=()=>book.open($('#open').dataset.id);
 $('#pv').onclick=()=>{stopTour();nav(-1)};$('#nx').onclick=()=>{stopTour();nav(1)};$('#cx').onclick=()=>{stopTour();st.last=st.focus;leave();hideCard();cv.focus()};
 /* 欣賞作品時的三條路：回到展場自己走、讓貓帶著一件件看、打開地圖換地方 */
@@ -153,3 +153,5 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead('手機暫時
 (async()=>{try{W=new World(cv,p=>{$('#ld').textContent=`山城點燈中 ${Math.round(p*92)}%`})}catch(e){console.error(e);return dead('這台裝置無法顯示 3D，四十件作品都收在目錄裡。')}
  try{await W.load();W.cur='street';update(.016,0);W.cam.updateMatrixWorld();await W.probes(()=>new Promise(r=>setTimeout(r)));}catch(e){console.error(e);return dead('畫廊沒有載入完成。檢查網路後重新整理，或先看作品目錄。')}
  {let id;try{id=localStorage.getItem('cat')}catch{}if(id=='ink')W.setCat(id)}ready=true;W.hang();window.__g={W,st,snd,goArt,goZone,begin,update,go,callCat};$('#ld').hidden=true;$('#enter').disabled=$('#stroll').disabled=false;$('#fade').style.opacity=0;last=performance.now();const h=location.hash.slice(1);requestAnimationFrame(loop);if(W.arts[h]){begin();st.x=0;st.y=2;goArt(h)}else if(ZM[h]&&h!='street'){begin();goZone(h)}})();
+
+addEventListener('message',e=>{if(e.origin==location.origin&&e.data=='back-to-light')book.unread()});
