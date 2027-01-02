@@ -1,13 +1,16 @@
 import * as T from 'three';
-import{UI,ISLES}from './text.js?v=3';
-import{makeWorld}from './world.js?v=2';
+import{UI,ISLES}from './text.js?v=4';
+import{makeWorld}from './world.js?v=3';
 import{glow}from './glow.js?v=1';
 const $=q=>document.querySelector(q),R=document.documentElement,mobile=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,port=innerWidth/innerHeight<.9;
 let lang;try{lang=localStorage.getItem('deep-lang')}catch{}if(!['zh','en'].includes(lang))lang=/^zh/i.test(navigator.language)?'zh':'en';
+/* 到訪紀錄：只存在讀者自己的手機裡 */
+const KEY='isles-lit',been=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?ISLES.filter(q=>a.includes(q.id)).map(q=>q.id):[]}catch{return[]}};let lit=been();
+function light(id){if(!lit.includes(id)){lit=[...been(),id];try{localStorage.setItem(KEY,JSON.stringify(lit))}catch{}}}
 let sel=null,ride=null,inside=!/claude/.test(location.hostname);const el=(t,o={},...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
 /* ---- 文字與標籤 ---- */
 const tags=ISLES.map((q,i)=>{const b=el('button',{className:'tag'+(q.url?'':' soon')});b.onclick=()=>pick(i);$('#tags').append(b);return b}),hub=el('a',{className:'tag hub',href:'/station/'});$('#tags').append(hub);
-function write(){const u=UI[lang];R.lang=lang=='zh'?'zh-Hant':'en';document.title=u.title;$('h1').textContent=u.title;$('#head p').textContent=u.line;$('#home').textContent=u.home;$('#lang').textContent=u.other;$('#lang').setAttribute('aria-label',u.otherAria);$('#snd').textContent=u[song.on?'mute':'snd'];$('#map').textContent=u.map;hub.textContent=u.sta;ISLES.forEach((q,i)=>{tags[i].replaceChildren(el('small',{textContent:q[lang].p}),el('b',{textContent:q[lang].t}));tags[i].w=null});hub.w=null;if(sel!=null)card()}
+function write(){const u=UI[lang];R.lang=lang=='zh'?'zh-Hant':'en';document.title=u.title;$('h1').textContent=u.title;$('#head p').textContent=u.line;$('#home').textContent=u.home;$('#lang').textContent=u.other;$('#lang').setAttribute('aria-label',u.otherAria);$('#snd').textContent=u[song.on?'mute':'snd'];$('#map').textContent=u.map;hub.textContent=u.sta;ISLES.forEach((q,i)=>{tags[i].replaceChildren(el('small',{textContent:q[lang].p}),el('b',{textContent:q[lang].t}));tags[i].w=null;const on=lit.includes(q.id);tags[i].classList.toggle('lit',on);tags[i].setAttribute('aria-label',[q[lang].t,q[lang].p,on&&u.been].filter(Boolean).join(lang=='zh'?'，':', '))});hub.w=null;{const m=ISLES.filter(q=>q.url).length;$('#guide').textContent=lit.length?u.lit(lit.length,m):u.guide}if(sel!=null)card()}
 function card(){const q=ISLES[sel],x=q[lang],u=UI[lang],g=$('#go');$('#by').textContent=q.url?`${x.p}・${u.by[q.by]}`:x.p;if(lang=='en'&&q.url)$('#by').textContent=`${x.p}, ${u.by[q.by].toLowerCase()}`;$('#name').textContent=x.t;$('#txt').textContent=x.d;g.textContent=q.url?u.go[q.by]:u.wait;g.disabled=!q.url}
 /* ---- 音樂 ---- */
 const song={on:false};async function play(v){try{song.a??=Object.assign(new Audio('../home/song-fly.mp3'),{loop:true,volume:.5});if(v)await song.a.play();else song.a.pause();song.on=v}catch{}$('#snd').textContent=UI[lang][song.on?'mute':'snd'];$('#snd').setAttribute('aria-pressed',song.on)}
@@ -19,12 +22,12 @@ function whole(){sel=null;$('#card').classList.add('off');$('#card').inert=true;
 $('#map').onclick=whole;
 $('#go').onclick=()=>{const q=ISLES[sel];if(!q.url)return;if(calm||!C)return arrive(q);ride={q,s:0};$('#card').classList.add('off');R.classList.add('ride');navigator.vibrate?.(18)};
 let frame,pushed;
-function arrive(q){if(!q.inside){if(!inside){back();return}location.href=q.url;return}if(!inside){window.open(q.url,'_blank');back();return}
+function arrive(q){light(q.id);if(!q.inside){if(!inside){back();return}location.href=q.url;return}if(!inside){window.open(q.url,'_blank');back();return}
  const u=UI[lang];$('#bar button').textContent=u.back;$('#bar b').textContent=q[lang].t;$('#bar a').textContent=u.out;$('#bar a').href=q.url;frame=el('iframe',{title:q[lang].t,allow:'autoplay; fullscreen',src:q.url});$('#read').append(frame);$('#read').hidden=false;$('main').inert=true;song.was=song.on;if(song.on)play(false);history.pushState({r:1},'');pushed=true}
 function back(){ride=null;R.classList.remove('ride','gone');$('#card').classList.remove('off');jump=true}
-function close(){if(!frame)return;frame.remove();frame=null;$('#read').hidden=true;$('main').inert=false;back();if(song.was)play(true);wake()}
+function close(){if(!frame)return;frame.remove();frame=null;$('#read').hidden=true;$('main').inert=false;back();write();if(song.was)play(true);wake()}
 $('#bar button').onclick=()=>pushed?history.back():close();addEventListener('popstate',()=>{pushed=false;close()});
-addEventListener('pageshow',e=>{if(e.persisted&&ride)back()});
+addEventListener('pageshow',e=>{if(e.persisted){lit=been();write();if(ride)back();wake()}});
 addEventListener('keydown',e=>{if(frame){if(e.key=='Escape')$('#bar button').click();return}if(ride)return;const n=ISLES.length;if(e.key=='ArrowRight')pick(sel==null?0:(sel+1)%n);if(e.key=='ArrowLeft')pick(sel==null?n-1:(sel+n-1)%n);if(e.key=='Escape')whole()});
 write();document.fonts?.ready.then(()=>{for(const e of[...tags,hub])e.w=null});
 /* ---- 畫面 ---- */
@@ -42,7 +45,8 @@ if(r){C=makeWorld(mobile,port);g=glow(r,mobile,{th:.62,amt:.26,vig:.42});cam=new
   else{if(port){A.set(1+ox*.6+Math.sin(t*.05)*3,80,92+oz);B.set(1+ox*.6,0,-20+oz)}else{A.set(ox*.7+Math.sin(t*.05)*5+mx*6,53,98+oz);B.set(2+ox*.7,0,-21+oz)}}
   const k=jump||calm?1:1-Math.exp(-dt*rate);pos.lerp(A,k);look.lerp(B,k);jump=false;if(px==null){vx*=Math.exp(-dt*4);ox+=vx*dt;if(sel!=null)ox*=Math.exp(-dt*.8)}ox=Math.max(-26,Math.min(26,ox));
   cam.position.copy(pos);cam.lookAt(look);cam.updateMatrixWorld();
-  for(const id in C.lines){const f=C.lines[id].material.uniforms.k,w=sel!=null&&ISLES[sel].id==id?1:0;f.value+=(w-f.value)*Math.min(1,dt*4)}
+  for(const id in C.lines){if(id=='lamp')continue;const f=C.lines[id].material.uniforms.k,w=sel!=null&&ISLES[sel].id==id?1:0;f.value+=(w-f.value)*Math.min(1,dt*4)}
+  for(let i=0;i<ISLES.length;i++){const w=lit.includes(ISLES[i].id)?1:0,a=C.U.lit.value;if(C.U.on.value>.75||calm)a[i]+=(w-a[i])*Math.min(1,dt*(calm?60:1.1))}
   // 標籤跟著島走
   const put=(e,v,h)=>{q.copy(v).setY(h).project(cam);const hw=(e.w??=e.offsetWidth)/2+2,X=Math.abs(q.x)<1.02?Math.max(hw,Math.min(W-hw,(q.x+1)/2*W)):(q.x+1)/2*W;e.style.transform=`translate(-50%,-100%) translate(${X.toFixed(1)}px,${((1-q.y)/2*H).toFixed(1)}px)`;e.style.visibility=q.z<1&&Math.abs(q.x)<1.15?'visible':'hidden'};const top={jiufen:13,guishan:8,hsinchu:12.5,penghu:9,books:8.5,next:10.5,canto:10.8};ISLES.forEach((z,i)=>put(tags[i],C.P[z.id],top[z.id]*C.sc));put(hub,C.HUB,7.6*C.sc);
   g.paint(C.scene,cam)};
