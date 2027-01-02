@@ -30,8 +30,16 @@ function far(x,y,look,done){clearTimeout(farT);farT=0;const p=path([st.x,st.y],[
  if(l<30)return go(x,y,look,done);st.route=null;st.warp=1;const f=$('#fade');f.style.transition='opacity .55s';f.style.opacity=1;farT=setTimeout(()=>{farT=0;let need=6.5;const r=[[st.x,st.y],...p];let i=r.length-1,b=r[i];while(i>0){const a=r[i-1],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>=need){b=[b[0]+(a[0]-b[0])*need/d,b[1]+(a[1]-b[1])*need/d];break}need-=d;b=a;i--}
   const s0=nearest(...b);st.x=s0[0];st.y=s0[1];st.vx=st.vy=0;st.yaw=yawTo(x,y);st.pitch=0;st.warp=0;if(st.want||!done)go(x,y,look,done);f.style.transition='opacity 1s';f.style.opacity=0},620);return true}
 function goZone(k){leave();const[a,b,c,d]=ENT[k];far(a,b,[c,d])}
-function goArt(id){const a=W.arts[id];snd.paw();hideCard();st.focus=null;const port=innerWidth<innerHeight,h=2*Math.atan(Math.tan(base()*Math.PI/360)*(port?innerWidth/innerHeight:(innerWidth-cardW())/innerHeight));let d=clamp(a.w/2/Math.tan(h/2)/.9,1.7,3.0);if(port&&a.h>a.w)d=3.5;if(!port)d=Math.max(d,a.h/2/Math.tan(base()*Math.PI/360)/.72);
- const p=nearest(a.x+a.nx*d,a.y+a.ny*d,1.6);st.want=id;if(!far(p[0],p[1],[a.x,a.y],()=>focus(id)))focus(id)}
+function goArt(id,direct=false){const a=W.arts[id];snd.paw();hideCard();st.focus=null;const port=innerWidth<innerHeight,h=2*Math.atan(Math.tan(base()*Math.PI/360)*(port?innerWidth/innerHeight:(innerWidth-cardW())/innerHeight));let d=clamp(a.w/2/Math.tan(h/2)/.9,1.7,3.0);if(port&&a.h>a.w)d=3.5;if(!port)d=Math.max(d,a.h/2/Math.tan(base()*Math.PI/360)/.72);
+ const p=nearest(a.x+a.nx*d,a.y+a.ny*d,1.6);
+ if(!p){focus(id);return}
+ if(direct){
+  [st.x,st.y]=p;
+  st.yaw=yawTo(a.x,a.y);st.pitch=.02;
+  st.route=null;st.vx=st.vy=0;
+  focus(id);return;
+ }
+ st.want=id;if(!far(p[0],p[1],[a.x,a.y],()=>focus(id)))focus(id)}
 const cardW=()=>innerWidth>=760?400:innerHeight<=480&&innerWidth>=560?innerWidth*.44:0;
 function focus(id){st.focus=id;st.want=null;show(id);play(id);
  if(st.tour)st.next=performance.now()+9500}
@@ -152,6 +160,6 @@ function dead(msg){W=W||{};W.dead=true;$('#ld').textContent=msg;$('#enter').hidd
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead('手機暫時沒有足夠的記憶體顯示 3D。重新整理可以再試一次，作品目錄也能看。');const i=$('#intro');i.hidden=false;i.style.opacity=1;i.style.pointerEvents='';$('#hud').hidden=true;hideCard();$('#hud').hidden=true});
 (async()=>{try{W=new World(cv,p=>{$('#ld').textContent=`山城點燈中 ${Math.round(p*100)}%`})}catch(e){console.error(e);return dead('這台裝置無法顯示 3D，四十三件作品都收在目錄裡。')}
  try{await W.load();W.cur='street';update(.016,0);W.cam.updateMatrixWorld();await W.probes();W.cam.updateMatrixWorld();W.render(.016);W.prog(1);await W.breathe(1);}catch(e){console.error(e);return dead('畫廊沒有載入完成。檢查網路後重新整理，或先看作品目錄。')}
- {let id;try{id=localStorage.getItem('cat')}catch{}if(id=='ink')W.setCat(id)}ready=true;W.hang();window.__g={W,st,snd,goArt,goZone,begin,update,go,callCat};$('#ld').hidden=true;$('#enter').disabled=$('#stroll').disabled=false;$('#fade').style.opacity=0;last=performance.now();const h=location.hash.slice(1);requestAnimationFrame(loop);if(W.arts[h]){begin();st.x=0;st.y=2;goArt(h)}else if(ZM[h]&&h!='street'){begin();goZone(h)}})();
+ {let id;try{id=localStorage.getItem('cat')}catch{}if(id=='ink')W.setCat(id)}ready=true;W.hang();window.__g={W,st,snd,goArt,goZone,begin,update,go,callCat};$('#ld').hidden=true;$('#enter').disabled=$('#stroll').disabled=false;$('#fade').style.opacity=0;last=performance.now();const h=location.hash.slice(1);requestAnimationFrame(loop);if(W.arts[h]){begin();st.x=0;st.y=2;goArt(h,h==='hbm')}else if(ZM[h]&&h!='street'){begin();goZone(h)}})();
 
 addEventListener('message',e=>{if(e.origin==location.origin&&e.data=='back-to-light')book.unread()});
