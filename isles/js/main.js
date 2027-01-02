@@ -1,5 +1,5 @@
 import * as T from 'three';
-import{UI,ISLES}from './text.js?v=2';
+import{UI,ISLES}from './text.js?v=3';
 import{makeWorld}from './world.js?v=2';
 import{glow}from './glow.js?v=1';
 const $=q=>document.querySelector(q),R=document.documentElement,mobile=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,port=innerWidth/innerHeight<.9;

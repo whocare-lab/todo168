@@ -4,11 +4,11 @@
 
 | 島 | 代號 | 交通 | 抵達後 |
 |---|---|---|---|
-| 九份〈枕著光飛翔〉 | jiufen | 火車 | /light/ |
-| 龜山島〈深海有光〉 | guishan | 船 | /deep/ |
-| 新竹〈微光之城〉 | hsinchu | 火車 | /city/ |
-| 澎湖〈浪花放映所〉 | penghu | 飛機 | animation-lab `works/cinema/`（在群島內打開） |
-| 蘭嶼〈會長大的圖書館〉 | books | 船 | animation-lab `works/book-shelf/`（在群島內打開） |
+| 露米山谷（九份）〈枕著光飛翔〉 | jiufen | 火車 | /light/ |
+| 潮汐嶼（龜山島）〈深海有光〉 | guishan | 船 | /deep/ |
+| 稜鏡城（新竹）〈微光之城〉 | hsinchu | 火車 | /city/ |
+| 玄浪嶼（澎湖）〈浪花放映所〉 | penghu | 飛機 | animation-lab `works/cinema/`（在群島內打開） |
+| 弗利歐（蘭嶼）〈會長大的圖書館〉 | books | 船 | animation-lab `works/book-shelf/`（在群島內打開） |
 | 第六座島〈坎托嶼〉 | canto | 熱氣球 | /canto/ |
 
 直達：`/isles/#代號`。
@@ -22,7 +22,7 @@
 
 ## 加一座島
 
-1. `text.js` 的 `ISLES` 加一筆：`id`、`by`（train／ship／plane／balloon）、`url`、`at:[x,z]`、`r`（半徑）、`zh`／`en` 各有 `p` 地名、`t` 館名、`d` 一句說明。外部作品加 `inside:1`。
+1. `text.js` 的 `ISLES` 加一筆：`id`、`by`（train／ship／plane／balloon）、`url`、`at:[x,z]`、`r`（半徑）、`zh`／`en` 各有 `p` 真實地名（小字）、`t` 島名、`d` 一句說明。外部作品加 `inside:1`。
 2. `world.js` 的 `BUILD` 加同名函式畫建築；`RT` 加同名航線，起點是中央車站。
 3. `main.js` 的 `top` 加同名標籤高度。
 4. 島與島中心至少相隔 24，手機直式總覽才不會疊字。x 請留在 -26 到 40 之間。
