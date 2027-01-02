@@ -25,6 +25,7 @@ h1{font:700 clamp(52px,16vw,104px)/1.15 var(--serif);letter-spacing:.06em;text-s
 #num{font-size:14px;color:var(--lamp);font-variant-numeric:tabular-nums lining-nums}:lang(en) #num{font-size:17px}
 h2{font:700 clamp(29px,8.2vw,46px)/1.3 var(--serif);text-wrap:balance}#txt{margin-top:4px;text-wrap:pretty}
 #row{display:flex;gap:12px;align-items:center;margin-top:16px}#row button{pointer-events:auto}#card.off button{pointer-events:none}#play{flex:1}.s{width:52px;height:52px;border-radius:50%;border:1px solid #ffffff3a;background:#1c2350cc;font-size:24px;line-height:1}
+#cr{position:fixed;z-index:5;left:0;right:0;bottom:env(safe-area-inset-bottom);text-align:center;pointer-events:none;transition:opacity .4s}#cr a{pointer-events:auto;display:inline-block;padding:6px 12px;font:13px/1.4 "PingFang TC","Noto Sans TC",system-ui,sans-serif;color:#f3e4d4;text-decoration:none;text-shadow:0 1px 3px #0b0820,0 0 8px #0b0820}#intro[inert]~#cr{opacity:0;visibility:hidden}
 #veil{position:fixed;inset:0;z-index:9;background:var(--ink);transition:opacity 1.5s;pointer-events:none}
 @media(min-width:900px){#card{right:auto;top:0;width:min(44vw,600px);display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 7vh 5vw;background:linear-gradient(75deg,#0b1030d9,#0b103000 72%)}#card>*{margin-inline:0;width:100%}#txt{font-size:18px}:lang(en) #txt{font-size:22px}}
 @media(max-height:480px){#txt{display:none}#card{padding-top:24px}h1{font-size:44px}#intro{padding-bottom:20px}#intro p{margin:2px 0 10px}}
@@ -33,7 +34,7 @@ h2{font:700 clamp(29px,8.2vw,46px)/1.3 var(--serif);text-wrap:balance}#txt{margi
 <canvas id="c" role="img"></canvas>
 <header><a id="isles" href="/isles/#canto"></a><button id="lang"></button></header>
 <main><section id="intro"><h1></h1><p></p><button class="go" id="enter"></button></section>
-<section id="card" class="off" inert><p id="num"></p><h2 aria-live="polite"></h2><p id="txt"></p><div id="row"><button class="s" id="prev">‹</button><button class="go" id="play"></button><button class="s" id="next">›</button></div></section></main>
+<section id="card" class="off" inert><p id="num"></p><h2 aria-live="polite"></h2><p id="txt"></p><div id="row"><button class="s" id="prev">‹</button><button class="go" id="play"></button><button class="s" id="next">›</button></div></section><p id="cr"><a href="/copyright/">© 2027 石頭哥．枕著光飛翔｜保留所有權利</a></p></main>
 <div id="veil"></div>
 <script type="module" src="js/main.js?v=1"></script>
 </body></html>

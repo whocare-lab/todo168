@@ -23,7 +23,8 @@ header{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:ce
 header a,header button{font:inherit;font-size:15px;color:#fff4df;min-width:46px;height:44px;padding:0 14px;border:1px solid #fff4df33;border-radius:24px;background:#1a0f0899;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}header #home{margin-right:auto}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #line{color:#ffe9c4;position:fixed;z-index:4;left:0;right:0;text-align:center;font:700 19px/1.6 var(--serif);letter-spacing:.06em;text-shadow:0 1px 3px #120a06,0 0 18px #120a06;padding:0 24px;pointer-events:none;transition:opacity .5s;text-wrap:balance}:lang(en) #line{letter-spacing:0;font-size:22px}
-nav{position:fixed;z-index:6;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;padding:0 14px;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .5s}
+#cr{position:fixed;z-index:5;left:0;right:0;bottom:env(safe-area-inset-bottom);text-align:center;pointer-events:none;transition:opacity .4s}#cr a{pointer-events:auto;display:inline-block;padding:6px 12px;font:13px/1.4 "PingFang TC","Noto Sans TC",system-ui,sans-serif;color:#f3e4d4;text-decoration:none;text-shadow:0 1px 3px #0b0820,0 0 8px #0b0820}.go #cr{opacity:0}
+nav{position:fixed;z-index:6;left:0;right:0;bottom:calc(32px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;padding:0 14px;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .5s}
 .t{position:relative;flex:1 1 0;max-width:330px;color:var(--ink);text-decoration:none;display:block;filter:drop-shadow(0 10px 14px #0009);transition:transform .35s cubic-bezier(.3,.7,.2,1);-webkit-tap-highlight-color:transparent}
 .t:nth-child(1){transform:rotate(-1.4deg)}.t:nth-child(even){transform:rotate(1.1deg)}.t:nth-child(3){transform:rotate(-.8deg)}.t:hover,.t:focus-visible,.t.on{transform:translateY(-10px) rotate(0)}.t:focus-visible{outline:3px solid var(--lamp);outline-offset:4px;border-radius:6px}
 .p{display:flex!important;flex-direction:column;height:100%;position:relative;padding:12px 13px 11px;border-radius:5px;overflow:hidden;background:var(--paper);--c:#b9583a;-webkit-mask:radial-gradient(circle 0 at 100% 34%,#0000 98%,#000) ;mask:radial-gradient(circle 0 at 100% 34%,#0000 98%,#000)}
@@ -44,6 +45,6 @@ nav{position:fixed;z-index:6;left:0;right:0;bottom:calc(14px + env(safe-area-ins
 </style></head><body>
 <div id="v"><canvas id="sky" aria-hidden="true"></canvas><img class="l" id="back" alt=""><img class="l" id="train" alt=""><img class="l" id="front" alt=""><img class="l" id="lit" alt=""></div>
 <header><a id="home" href="/"></a><a id="isles" href="/isles/"></a><button id="lang"></button><button id="snd" aria-pressed="false"></button></header>
-<h1></h1><p id="line"></p><nav></nav><div id="say" role="status"></div><div id="flash"></div><div id="veil"></div>
+<h1></h1><p id="line"></p><nav></nav><p id="cr"><a href="/copyright/">© 2027 石頭哥．枕著光飛翔｜保留所有權利</a></p><div id="say" role="status"></div><div id="flash"></div><div id="veil"></div>
 <script src="js/text.js?v=isles2"></script><script src="js/sky.js"></script><script src="js/main.js?v=isles1"></script>
 </body></html>
