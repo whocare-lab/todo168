@@ -1,6 +1,6 @@
 import * as T from 'three';
 import{UI,ISLES}from './text.js?v=5';
-import{makeWorld}from './world.js?v=5';
+import{makeWorld}from './world.js?v=6';
 import{glow}from './glow.js?v=1';
 const $=q=>document.querySelector(q),R=document.documentElement,mobile=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,port=innerWidth/innerHeight<.9;
 let lang;try{lang=localStorage.getItem('deep-lang')}catch{}if(!['zh','en'].includes(lang))lang=/^zh/i.test(navigator.language)?'zh':'en';
@@ -47,8 +47,8 @@ if(r){C=makeWorld(mobile,port);g=glow(r,mobile,{th:.62,amt:.26,vig:.42});cam=new
   cam.position.copy(pos);cam.lookAt(look);cam.updateMatrixWorld();
   for(const id in C.lines){if(id=='lamp')continue;const f=C.lines[id].material.uniforms.k,w=sel!=null&&ISLES[sel].id==id?1:0;f.value+=(w-f.value)*Math.min(1,dt*4)}
   for(let i=0;i<ISLES.length;i++){const w=lit.includes(ISLES[i].id)?1:0,a=C.U.lit.value;if(C.U.on.value>.75||calm)a[i]+=(w-a[i])*Math.min(1,dt*(calm?60:1.1))}
-  // 稜鏡城：到訪過，水晶就一座座亮起來
-  if(lit.includes('hsinchu')&&C.U.on.value>.75)C.U.prism.value=Math.min(1,C.U.prism.value+(calm?1:dt/6.5));
+  // 到訪過的島，用自己的方式一盞一盞亮起來
+  if(C.U.on.value>.75)for(let i=0;i<ISLES.length;i++)if(lit.includes(ISLES[i].id)){const a=C.U.pg.value;a[i]=Math.min(1,a[i]+(calm?1:dt/6.5));if(ISLES[i].id=='hsinchu')C.U.prism.value=a[i]}
   // 標籤跟著島走
   const put=(e,v,h)=>{q.copy(v).setY(h).project(cam);const hw=(e.w??=e.offsetWidth)/2+2,X=Math.abs(q.x)<1.02?Math.max(hw,Math.min(W-hw,(q.x+1)/2*W)):(q.x+1)/2*W;e.style.transform=`translate(-50%,-100%) translate(${X.toFixed(1)}px,${((1-q.y)/2*H).toFixed(1)}px)`;e.style.visibility=q.z<1&&Math.abs(q.x)<1.15?'visible':'hidden'};const top={jiufen:13,guishan:8,hsinchu:12.5,penghu:9,books:8.5,next:10.5,canto:10.8};ISLES.forEach((z,i)=>put(tags[i],C.P[z.id],top[z.id]*C.sc));put(hub,C.HUB,7.6*C.sc);
   g.paint(C.scene,cam)};
