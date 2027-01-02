@@ -37,6 +37,7 @@ h2{font:700 clamp(29px,8.4vw,42px)/1.3 var(--serif);color:#fff3dc}
 #bar{display:flex;align-items:center;gap:10px;height:calc(50px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0 0;background:#101a3c;flex:none}
 #bar button{align-self:stretch;border:0;padding:0 16px;background:var(--gold);color:#271603;font-weight:700;border-radius:0 0 12px 0}#bar b{flex:1;font-family:var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar a{font-size:15px;padding:10px 0}
 #read iframe{flex:1;border:0;width:100%;background:#000}
+#cr{position:fixed;z-index:5;left:0;right:0;bottom:env(safe-area-inset-bottom);text-align:center;pointer-events:none;transition:opacity .4s}#cr a{pointer-events:auto;display:inline-block;padding:6px 12px;font:13px/1.4 "PingFang TC","Noto Sans TC",system-ui,sans-serif;color:#f3e4d4;text-decoration:none;text-shadow:0 1px 3px #04081a,0 0 8px #04081a}body:has(#card:not(.off)) #cr{opacity:0;visibility:hidden}
 #veil{position:fixed;inset:0;z-index:9;background:var(--ink);transition:opacity 1.6s;pointer-events:none;display:grid;place-items:center;color:#cdbb97}
 #list{position:fixed;inset:0;z-index:3;overflow:auto;padding:90px 20px 40px;display:grid;gap:22px;align-content:start;touch-action:auto}#list a{display:block;max-width:520px;margin:auto;text-decoration:none}#list img{width:100%;border-radius:10px;display:block}#list b{font:700 24px var(--serif)}
 @media(min-width:900px){#card{right:auto;width:min(44vw,560px);top:0;display:flex;flex-direction:column;justify-content:center;padding:80px 20px 40px 5vw;background:linear-gradient(90deg,#070b1ce6,#070b1cb8 62%,#070b1c00)}#card>*{margin-inline:0;width:100%}#txt{font-size:18px}:lang(en) #txt{font-size:21px}#intro{bottom:11vh}}
@@ -48,7 +49,7 @@ h2{font:700 clamp(29px,8.4vw,42px)/1.3 var(--serif);color:#fff3dc}
 <main>
 <section id="intro"><h1></h1><p></p><button class="go" id="enter"></button></section>
 <section id="card" class="off" aria-live="polite" inert><small id="num"></small><h2 id="name"></h2><p id="txt"></p><p id="note"></p><div id="row"><button id="prev">‹</button><a class="go" id="open"></a><button id="next">›</button></div></section>
-</main>
+<p id="cr"><a href="/copyright/">© 2027 石頭哥．枕著光飛翔｜著作權與使用說明</a></p></main>
 <div id="list" hidden></div>
 <div id="read" hidden><div id="bar"><button></button><b></b><a target="_blank" rel="noopener"></a></div></div>
 <div id="veil"></div>
