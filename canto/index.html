@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>坎托嶼</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="一座把歌繫在海上的島。撥一撥光弦，海會回應你。">
+<link rel="canonical" href="https://todo168.org/canto/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="枕著光飛翔"><meta property="og:title" content="坎托嶼"><meta property="og:description" content="一座把歌繫在海上的島。撥一撥光弦，海會回應你。"><meta property="og:url" content="https://todo168.org/canto/"><meta property="og:image" content="https://todo168.org/canto/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a1c44'/%3E%3Cpath d='M8 25V7M13 25V10M18 25V13M23 25V16' stroke='%23ffcf8a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--lamp:#ffd29a;--ink:#0b1030;--serif:"Noto Serif TC","Songti TC",serif}
+:lang(en){--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
+body{color:#fff6ea;font:16px/1.6 "PingFang TC","Noto Sans TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+:lang(en) body{font:500 19px/1.4 "Cormorant Garamond",Georgia,serif}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointer}:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;z-index:6;left:0;right:0;top:0;display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 14px 0;pointer-events:none}
+header a,header button{pointer-events:auto;font-size:15px;min-width:46px;height:44px;padding:0 15px;border:1px solid #ffffff2e;border-radius:24px;background:#0b103099;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}header a{margin-right:auto}
+#intro{position:fixed;z-index:5;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 28px calc(64px + env(safe-area-inset-bottom));background:linear-gradient(#0b103000 45%,#0b1030b0 88%);transition:opacity 1s;pointer-events:none}
+h1{font:700 clamp(52px,16vw,104px)/1.15 var(--serif);letter-spacing:.06em;text-shadow:0 2px 24px #0b1030aa}:lang(en) h1{letter-spacing:0}
+#intro p{max-width:19em;margin:8px 0 24px;text-wrap:balance;text-shadow:0 1px 8px #0b1030}:lang(en) #intro p{max-width:24em}
+.go{pointer-events:auto;min-height:54px;padding:0 34px;border:0;border-radius:28px;background:var(--lamp);color:#2b1508;font-weight:700;font-size:17px}:lang(en) .go{font-size:20px}
+#card{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:80px 22px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(#0b103000,#0b1030a6 36%,#0b1030e0);transition:opacity .6s;pointer-events:none}#card.off{opacity:0}#card>*{max-width:560px;margin-inline:auto}
+#num{font-size:14px;color:var(--lamp);font-variant-numeric:tabular-nums lining-nums}:lang(en) #num{font-size:17px}
+h2{font:700 clamp(29px,8.2vw,46px)/1.3 var(--serif);text-wrap:balance}#txt{margin-top:4px;text-wrap:pretty}
+#row{display:flex;gap:12px;align-items:center;margin-top:16px}#row button{pointer-events:auto}#card.off button{pointer-events:none}#play{flex:1}.s{width:52px;height:52px;border-radius:50%;border:1px solid #ffffff3a;background:#1c2350cc;font-size:24px;line-height:1}
+#veil{position:fixed;inset:0;z-index:9;background:var(--ink);transition:opacity 1.5s;pointer-events:none}
+@media(min-width:900px){#card{right:auto;top:0;width:min(44vw,600px);display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 7vh 5vw;background:linear-gradient(75deg,#0b1030d9,#0b103000 72%)}#card>*{margin-inline:0;width:100%}#txt{font-size:18px}:lang(en) #txt{font-size:22px}}
+@media(max-height:480px){#txt{display:none}#card{padding-top:24px}h1{font-size:44px}#intro{padding-bottom:20px}#intro p{margin:2px 0 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" role="img"></canvas>
+<header><a id="isles" href="/isles/#canto"></a><button id="lang"></button></header>
+<main><section id="intro"><h1></h1><p></p><button class="go" id="enter"></button></section>
+<section id="card" class="off" inert><p id="num"></p><h2 aria-live="polite"></h2><p id="txt"></p><div id="row"><button class="s" id="prev">‹</button><button class="go" id="play"></button><button class="s" id="next">›</button></div></section></main>
+<div id="veil"></div>
+<script type="module" src="js/main.js?v=1"></script>
+</body></html>

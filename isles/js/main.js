@@ -1,6 +1,6 @@
 import * as T from 'three';
-import{UI,ISLES}from './text.js?v=1';
-import{makeWorld}from './world.js?v=1';
+import{UI,ISLES}from './text.js?v=2';
+import{makeWorld}from './world.js?v=2';
 import{glow}from './glow.js?v=1';
 const $=q=>document.querySelector(q),R=document.documentElement,mobile=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,port=innerWidth/innerHeight<.9;
 let lang;try{lang=localStorage.getItem('deep-lang')}catch{}if(!['zh','en'].includes(lang))lang=/^zh/i.test(navigator.language)?'zh':'en';
@@ -36,14 +36,15 @@ if(r){C=makeWorld(mobile,port);g=glow(r,mobile,{th:.62,amt:.26,vig:.42});cam=new
  const step=dt=>{t+=calm?0:dt;C.U.t.value=t+30;C.U.on.value=Math.min(1,C.U.on.value+dt/(calm?.01:2.6));C.tick(t);let rate=1.6;
   // 平常各自往返；出發時換成選到的那一條
   const pp=s=>{const u=s%2;const k=u<1?u:2-u;return .02+.96*(k*k*(3-2*k))};if(!ride||ride.q.by!='train')C.pos('hsinchu',pp(t*.022+.1),C.veh.train);if(!ride||ride.q.by!='ship')C.pos('guishan',pp(t*.026+.35),C.veh.ship);if(!ride||ride.q.by!='plane')C.pos('penghu',.05+.9*((t*.035+.5)%1),C.veh.plane);
-  if(ride){ride.s+=dt;const D=ride.q.by=='plane'?7:6.4,k=Math.min(1,ride.s/D),u=.01+.985*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2),m=C.veh[ride.q.by],{p,d}=C.pos(ride.q.id,u,m);const up=ride.q.by=='plane'?3.4:4.2;A.copy(p).addScaledVector(d,port?-13:-11).add(q.set(d.z*3.6,up+2*Math.sin(k*3.14),-d.x*3.6));A.y=Math.max(A.y,2.6);B.copy(p).addScaledVector(d,port?7:6);B.y+=.8;rate=ride.s<1?2.4:4.5;if(k>.86)R.classList.add('gone');if(k>=1&&!ride.done){ride.done=1;setTimeout(()=>{const z=ride?.q;if(z)arrive(z)},420)}}
+  if(!ride||ride.q.by!='balloon')C.pos('canto',.10+.8*pp(t*.014+.55),C.veh.balloon);
+  if(ride){ride.s+=dt;const air=ride.q.by=='balloon',D=ride.q.by=='plane'?7:air?8.5:6.4,k=Math.min(1,ride.s/D),u=.01+.985*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2),m=C.veh[ride.q.by],{p,d}=C.pos(ride.q.id,u,m);if(air){d.y*=.25;d.normalize()}const up=air?5.2:ride.q.by=='plane'?3.4:4.2;A.copy(p).addScaledVector(d,port?(air?-17:-13):air?-15:-11).add(q.set(d.z*3.6,up+2*Math.sin(k*3.14),-d.x*3.6));A.y=Math.max(A.y,2.6);B.copy(p).addScaledVector(d,port?7:6);B.y+=.8;rate=ride.s<1?2.4:4.5;if(k>.86)R.classList.add('gone');if(k>=1&&!ride.done){ride.done=1;setTimeout(()=>{const z=ride?.q;if(z)arrive(z)},420)}}
   else if(sel!=null){const z=ISLES[sel],c=C.P[z.id],s=C.sc,n=z.r*s;const a=Math.sin(t*.10)*.20+ox*.02;A.set(c.x+Math.sin(a)*n*3.1,n*(port?1.25:1.0),c.z+Math.cos(a)*n*(port?3.9:3.1));B.set(c.x-(W/H>1.1?n*.72:0),port?-n*.30:n*.16,c.z)}
   else{if(port){A.set(1+ox*.6+Math.sin(t*.05)*3,80,92+oz);B.set(1+ox*.6,0,-20+oz)}else{A.set(ox*.7+Math.sin(t*.05)*5+mx*6,53,98+oz);B.set(2+ox*.7,0,-21+oz)}}
   const k=jump||calm?1:1-Math.exp(-dt*rate);pos.lerp(A,k);look.lerp(B,k);jump=false;if(px==null){vx*=Math.exp(-dt*4);ox+=vx*dt;if(sel!=null)ox*=Math.exp(-dt*.8)}ox=Math.max(-26,Math.min(26,ox));
   cam.position.copy(pos);cam.lookAt(look);cam.updateMatrixWorld();
   for(const id in C.lines){const f=C.lines[id].material.uniforms.k,w=sel!=null&&ISLES[sel].id==id?1:0;f.value+=(w-f.value)*Math.min(1,dt*4)}
   // 標籤跟著島走
-  const put=(e,v,h)=>{q.copy(v).setY(h).project(cam);const hw=(e.w??=e.offsetWidth)/2+2,X=Math.abs(q.x)<1.02?Math.max(hw,Math.min(W-hw,(q.x+1)/2*W)):(q.x+1)/2*W;e.style.transform=`translate(-50%,-100%) translate(${X.toFixed(1)}px,${((1-q.y)/2*H).toFixed(1)}px)`;e.style.visibility=q.z<1&&Math.abs(q.x)<1.15?'visible':'hidden'};const top={jiufen:13,guishan:8,hsinchu:12.5,penghu:9,books:8.5,next:10.5};ISLES.forEach((z,i)=>put(tags[i],C.P[z.id],top[z.id]*C.sc));put(hub,C.HUB,7.6*C.sc);
+  const put=(e,v,h)=>{q.copy(v).setY(h).project(cam);const hw=(e.w??=e.offsetWidth)/2+2,X=Math.abs(q.x)<1.02?Math.max(hw,Math.min(W-hw,(q.x+1)/2*W)):(q.x+1)/2*W;e.style.transform=`translate(-50%,-100%) translate(${X.toFixed(1)}px,${((1-q.y)/2*H).toFixed(1)}px)`;e.style.visibility=q.z<1&&Math.abs(q.x)<1.15?'visible':'hidden'};const top={jiufen:13,guishan:8,hsinchu:12.5,penghu:9,books:8.5,next:10.5,canto:10.8};ISLES.forEach((z,i)=>put(tags[i],C.P[z.id],top[z.id]*C.sc));put(hub,C.HUB,7.6*C.sc);
   g.paint(C.scene,cam)};
  const loop=n=>{if(document.hidden||frame){run=false;return}const ms=n-last;last=n;if(ms>42)slow++;else slow=Math.max(0,slow-.4);if(slow>24&&K>.75){K*=.82;slow=0;size()}step(Math.min(.05,ms/1000||.016));requestAnimationFrame(loop)};
  wake=()=>{if(!run&&!document.hidden&&!frame){run=true;last=performance.now();requestAnimationFrame(loop)}};document.addEventListener('visibilitychange',wake);addEventListener('resize',size);
