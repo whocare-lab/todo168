@@ -1,6 +1,6 @@
 import * as T from 'three';
-import{UI,ISLES}from './text.js?v=4';
-import{makeWorld}from './world.js?v=3';
+import{UI,ISLES}from './text.js?v=5';
+import{makeWorld}from './world.js?v=4';
 import{glow}from './glow.js?v=1';
 const $=q=>document.querySelector(q),R=document.documentElement,mobile=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,port=innerWidth/innerHeight<.9;
 let lang;try{lang=localStorage.getItem('deep-lang')}catch{}if(!['zh','en'].includes(lang))lang=/^zh/i.test(navigator.language)?'zh':'en';
