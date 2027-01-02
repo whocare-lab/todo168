@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>光之驛</title>
-<meta name="claude:search" content="光之驛 (Station of Light) is a bilingual gateway to a set of online exhibitions, drawn as a small wooden railway station by the sea before dawn. The visitor swipes along the platform and punches one of two old card tickets; a railcar pulls in and carries them to that gallery.">
+<meta name="claude:search" content="光之驛 (Station of Light) is a bilingual gateway to a set of online exhibitions, drawn as a small wooden railway station by the sea before dawn. The visitor swipes along the platform and punches one of several old card tickets; a railcar pulls in and carries them to that gallery.">
 <meta name="description" content="每一班車，都開往一處有光的地方。">
 <link rel="canonical" href="https://todo168.org/station/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="枕著光飛翔"><meta property="og:title" content="光之驛"><meta property="og:description" content="每一班車，都開往一處有光的地方。"><meta property="og:url" content="https://todo168.org/station/"><meta property="og:image" content="https://todo168.org/station/cover.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -25,9 +25,9 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #line{color:#ffe9c4;position:fixed;z-index:4;left:0;right:0;text-align:center;font:700 19px/1.6 var(--serif);letter-spacing:.06em;text-shadow:0 1px 3px #120a06,0 0 18px #120a06;padding:0 24px;pointer-events:none;transition:opacity .5s;text-wrap:balance}:lang(en) #line{letter-spacing:0;font-size:22px}
 nav{position:fixed;z-index:6;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;padding:0 14px;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .5s}
 .t{position:relative;flex:1 1 0;max-width:330px;color:var(--ink);text-decoration:none;display:block;filter:drop-shadow(0 10px 14px #0009);transition:transform .35s cubic-bezier(.3,.7,.2,1);-webkit-tap-highlight-color:transparent}
-.t:nth-child(1){transform:rotate(-1.4deg)}.t:nth-child(2){transform:rotate(1.1deg)}.t:hover,.t:focus-visible,.t.on{transform:translateY(-10px) rotate(0)}.t:focus-visible{outline:3px solid var(--lamp);outline-offset:4px;border-radius:6px}
+.t:nth-child(1){transform:rotate(-1.4deg)}.t:nth-child(even){transform:rotate(1.1deg)}.t:nth-child(3){transform:rotate(-.8deg)}.t:hover,.t:focus-visible,.t.on{transform:translateY(-10px) rotate(0)}.t:focus-visible{outline:3px solid var(--lamp);outline-offset:4px;border-radius:6px}
 .p{display:flex!important;flex-direction:column;height:100%;position:relative;padding:12px 13px 11px;border-radius:5px;overflow:hidden;background:var(--paper);--c:#b9583a;-webkit-mask:radial-gradient(circle 0 at 100% 34%,#0000 98%,#000) ;mask:radial-gradient(circle 0 at 100% 34%,#0000 98%,#000)}
-.t:nth-child(2) .p{--c:#23658a}
+.t:nth-child(2) .p{--c:#23658a}.t:nth-child(3) .p{--c:#6a4a9c}.t:nth-child(4) .p{--c:#3d7350}.t:nth-child(5) .p{--c:#a06a1e}.t:nth-child(6) .p{--c:#9a3f5e}
 .t.on .p{-webkit-mask:radial-gradient(circle 13px at 100% 34%,#0000 96%,#000);mask:radial-gradient(circle 13px at 100% 34%,#0000 96%,#000)}
 .p::before{content:'';position:absolute;inset:0;opacity:.17;background:repeating-radial-gradient(circle at 20% 130%,var(--c) 0 1px,#0000 1px 6px),repeating-radial-gradient(circle at 85% -30%,var(--c) 0 1px,#0000 1px 6px)}
 .p::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px #fff8,inset 0 0 26px #8a6a3a55;border-radius:5px}
@@ -37,7 +37,7 @@ nav{position:fixed;z-index:6;left:0;right:0;bottom:calc(14px + env(safe-area-ins
 .f{margin-top:auto;padding-top:7px;border-top:1px dashed color-mix(in srgb,var(--c) 60%,#0000);display:flex!important;justify-content:space-between;align-items:center;font-size:13px;color:#5a4a34;font-variant-numeric:tabular-nums lining-nums}.f b{color:#fff8e8;background:var(--c);padding:3px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
 .go nav,.in nav{transform:translateY(120%);opacity:0;pointer-events:none}.in #line{opacity:0}
 #say{position:fixed;z-index:6;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom));text-align:center;font:700 clamp(24px,6.6vw,38px)/1.4 var(--serif);text-shadow:0 2px 4px #120a06,0 0 26px #120a06;opacity:0;transition:opacity .7s;pointer-events:none;padding:0 20px}.in #say{opacity:1}
-@media(min-width:800px){nav{gap:22px;bottom:26px}#line{font-size:24px}}
+@media(max-width:799px){nav{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:16px 14px 10px;margin-bottom:-10px;touch-action:pan-x}nav::-webkit-scrollbar{display:none}.t{flex:0 0 45vw;scroll-snap-align:center}}@media(min-width:800px){nav{gap:22px;bottom:26px}#line{font-size:24px}}
 @media(max-height:480px){nav{bottom:8px}.d{display:none!important}.p{padding:8px 12px}#line{display:none}}
 @media(max-height:600px) and (max-width:500px){:lang(en) .d{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

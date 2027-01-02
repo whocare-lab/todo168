@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>微光之城</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="一座比指甲還小的城，入夜之後，街道都是光。">
+<link rel="canonical" href="https://todo168.org/city/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="枕著光飛翔"><meta property="og:title" content="微光之城"><meta property="og:description" content="一座比指甲還小的城，入夜之後，街道都是光。"><meta property="og:url" content="https://todo168.org/city/"><meta property="og:image" content="https://todo168.org/city/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1230'/%3E%3Crect x='10' y='10' width='12' height='12' rx='2' fill='%23ffc978'/%3E%3Cpath d='M13 10V4M19 10V4M13 28v-6M19 28v-6M10 13H4M10 19H4M28 13h-6M28 19h-6' stroke='%23ffc978' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#ffcf8a;--ink:#070b1c;--serif:"Noto Serif TC","Songti TC",serif}
+:lang(en){--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
+body{color:#f2ecdf;font:16px/1.65 "PingFang TC","Noto Sans TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+:lang(en) body{font:500 18px/1.42 "Cormorant Garamond",Georgia,serif}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+header a,header button{font-size:15px;min-width:46px;height:44px;padding:0 15px;border:1px solid #cfe0ff33;border-radius:24px;background:#0a1230a6;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}header a{margin-right:auto}
+#intro{position:fixed;z-index:4;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom));padding:0 26px;text-align:center;transition:opacity .8s}
+h1{font:700 clamp(46px,13.5vw,92px)/1.2 var(--serif);letter-spacing:.06em;color:#fff3dc;text-shadow:0 0 44px #ffb95a88,0 2px 10px #04081a}:lang(en) h1{letter-spacing:0}
+#intro p{max-width:22em;margin:12px auto 24px;text-wrap:balance;text-shadow:0 1px 8px #04081a,0 0 20px #04081a}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border:0;border-radius:30px;background:var(--gold);color:#271603;font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 0 34px #ffb95a55}:lang(en) .go{font-size:20px}
+#card{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:52px 22px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#070b1c00,#070b1ce0 26%,#070b1cf5);transition:opacity .45s}
+#card.off{opacity:0;pointer-events:none}
+#card>*{max-width:560px;margin-inline:auto}
+#card small{display:block;font-size:14px;color:var(--gold)}:lang(en) #card small{font-size:17px}
+h2{font:700 clamp(29px,8.4vw,42px)/1.3 var(--serif);color:#fff3dc}
+#txt{margin-top:6px;text-wrap:pretty}#note{margin-top:5px;font-size:13px;line-height:1.5;color:#aab4cf}:lang(en) #note{font-size:15px}
+#row{display:flex;gap:10px;margin-top:15px;align-items:center}#row .go{flex:1;box-shadow:none}
+#row button{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid #cfe0ff44;background:#121c40;font-size:20px;line-height:1}
+#row button:disabled{opacity:.3}
+#open.wait{background:none;border:1px dashed #ffcf8a88;color:var(--gold);pointer-events:none}
+#read{position:fixed;inset:0;z-index:20;background:var(--ink);display:flex;flex-direction:column}
+#bar{display:flex;align-items:center;gap:10px;height:calc(50px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0 0;background:#101a3c;flex:none}
+#bar button{align-self:stretch;border:0;padding:0 16px;background:var(--gold);color:#271603;font-weight:700;border-radius:0 0 12px 0}#bar b{flex:1;font-family:var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar a{font-size:15px;padding:10px 0}
+#read iframe{flex:1;border:0;width:100%;background:#000}
+#veil{position:fixed;inset:0;z-index:9;background:var(--ink);transition:opacity 1.6s;pointer-events:none;display:grid;place-items:center;color:#cdbb97}
+#list{position:fixed;inset:0;z-index:3;overflow:auto;padding:90px 20px 40px;display:grid;gap:22px;align-content:start;touch-action:auto}#list a{display:block;max-width:520px;margin:auto;text-decoration:none}#list img{width:100%;border-radius:10px;display:block}#list b{font:700 24px var(--serif)}
+@media(min-width:900px){#card{right:auto;width:min(44vw,560px);top:0;display:flex;flex-direction:column;justify-content:center;padding:80px 20px 40px 5vw;background:linear-gradient(90deg,#070b1ce6,#070b1cb8 62%,#070b1c00)}#card>*{margin-inline:0;width:100%}#txt{font-size:18px}:lang(en) #txt{font-size:21px}#intro{bottom:11vh}}
+@media(max-height:480px){#note{display:none}#card{padding-top:20px}#intro p{margin:6px auto 12px}h1{font-size:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header><a id="sta" href="/station/"></a><button id="lang"></button><button id="snd" aria-pressed="false"></button></header>
+<main>
+<section id="intro"><h1></h1><p></p><button class="go" id="enter"></button></section>
+<section id="card" class="off" aria-live="polite" inert><small id="num"></small><h2 id="name"></h2><p id="txt"></p><p id="note"></p><div id="row"><button id="prev">‹</button><a class="go" id="open"></a><button id="next">›</button></div></section>
+</main>
+<div id="list" hidden></div>
+<div id="read" hidden><div id="bar"><button></button><b></b><a target="_blank" rel="noopener"></a></div></div>
+<div id="veil"></div>
+<script type="importmap">{"imports":{"three":"../light/lib/three.module.min.js"}}</script>
+<script type="module" src="js/main.js?v=1"></script>
+</body></html>

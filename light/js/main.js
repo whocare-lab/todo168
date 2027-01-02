@@ -1,5 +1,6 @@
 import {Book} from './book.js';import * as T from 'three';
-import {ZONES as Z,L,NAV} from './data.js';
+import {ZONES as Z,L,NAV,MOVED} from './data.js';
+if(MOVED.ids.includes(location.hash.slice(1)))location.replace(MOVED.to+location.hash);
 import {World,V,ZONES,PROBE} from './world.js';
 import {walkable,nearest,path} from './nav.js';
 import {Sound} from './sound.js';
@@ -158,7 +159,7 @@ function loop(now){requestAnimationFrame(loop);if(document.hidden||W.dead||book.
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>W&&!W.dead&&ready&&W.resize(),120)});
 function dead(msg){W=W||{};W.dead=true;$('#ld').textContent=msg;$('#enter').hidden=$('#stroll').hidden=true;$('#fade').style.opacity=0;document.body.style.background='#0a0f1c url(tex/poster.jpg) center 20%/cover'}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead('手機暫時沒有足夠的記憶體顯示 3D。重新整理可以再試一次，作品目錄也能看。');const i=$('#intro');i.hidden=false;i.style.opacity=1;i.style.pointerEvents='';$('#hud').hidden=true;hideCard();$('#hud').hidden=true});
-(async()=>{try{W=new World(cv,p=>{$('#ld').textContent=`山城點燈中 ${Math.round(p*100)}%`})}catch(e){console.error(e);return dead('這台裝置無法顯示 3D，四十三件作品都收在目錄裡。')}
+(async()=>{try{W=new World(cv,p=>{$('#ld').textContent=`山城點燈中 ${Math.round(p*100)}%`})}catch(e){console.error(e);return dead('這台裝置無法顯示 3D，三十八件作品都收在目錄裡。')}
  try{await W.load();W.cur='street';update(.016,0);W.cam.updateMatrixWorld();await W.probes();W.cam.updateMatrixWorld();W.render(.016);W.prog(1);await W.breathe(1);}catch(e){console.error(e);return dead('畫廊沒有載入完成。檢查網路後重新整理，或先看作品目錄。')}
  {let id;try{id=localStorage.getItem('cat')}catch{}if(id=='ink')W.setCat(id)}ready=true;W.hang();window.__g={W,st,snd,goArt,goZone,begin,update,go,callCat};$('#ld').hidden=true;$('#enter').disabled=$('#stroll').disabled=false;$('#fade').style.opacity=0;last=performance.now();const h=location.hash.slice(1);requestAnimationFrame(loop);if(W.arts[h]){begin();st.x=0;st.y=2;goArt(h,h==='hbm')}else if(ZM[h]&&h!='street'){begin();goZone(h)}})();
 

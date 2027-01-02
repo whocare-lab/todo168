@@ -1,7 +1,7 @@
 // 場景：讀模型、材質、預先算好的光線、反射探針、地板倒影、傳送門式剔除、後製
 import * as T from 'three';
 import {unzlibSync} from '../lib/fflate.module.js';
-import {L,MODEL,LM,ZONES as Z} from './data.js';
+import {L,MODEL,LM,ZONES as Z,MOVED} from './data.js';
 import {creatures} from './life.js';import * as SIGN from './sign.js';
 export const V=(x,y,z=0)=>new T.Vector3(x,z,-y);            // 平面圖座標 -> three 座標
 export const ZONES=Z.map(z=>z.id);
@@ -78,13 +78,14 @@ export class World{
    else this.zone[z].add(me)}
   this.tb=new T.Group();this.tb.position.copy(V(...L.tb0));for(const k in this.pieces)this.tb.add(this.pieces[k]);this.zone.hall.add(this.tb);
   // 作品
+  for(const q of MOVED.stands)this.clearStand(q);
   let i=0;
   for(const c of Z)for(const t of c.works){const a=L.arts.find(q=>q.id==t.id),n=V(a.nx,a.ny);const tex=this.later(`art/${t.id}.webp`,a.room);tex.flipY=true;
    const me=new T.Mesh(new T.PlaneGeometry(a.w,a.h),new T.MeshBasicMaterial({map:tex}));me.position.copy(V(a.x,a.y,a.z)).addScaledVector(n,a.off+.012);me.rotation.y=Math.atan2(n.x,n.z);me.userData.art=t.id;
    me.material.onBeforeCompile=s=>{s.uniforms.uHot=me.userData.hot={value:0};s.fragmentShader='uniform float uHot;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n vec2 q=vMapUv-vec2(.5,.62);diffuseColor.rgb*=mix(1.13-dot(q,q)*.62,1.04,uHot)*vec3(1.02,.99,.95);')};
    this.zone[a.room].add(me);this.arts[t.id]={...a,t,c,mesh:me,tex,n};
    if(a.like)this.copyStand(a,L.arts.find(q=>q.id==a.like));
-   const k=t.plate?0:i++,g=new T.PlaneGeometry(.335,.251),u=g.attributes.uv;for(let j=0;j<4;j++)t.plate?u.setXY(j,u.getX(j),1-u.getY(j)):u.setXY(j,(k%8+u.getX(j))/8,(Math.floor(k/8)*192+(1-u.getY(j))*192)/1024);
+   const k=t.plate?0:t.lb??i++,g=new T.PlaneGeometry(.335,.251),u=g.attributes.uv;for(let j=0;j<4;j++)t.plate?u.setXY(j,u.getX(j),1-u.getY(j)):u.setXY(j,(k%8+u.getX(j))/8,(Math.floor(k/8)*192+(1-u.getY(j))*192)/1024);
    const lb=new T.Mesh(g,t.plate?new T.MeshBasicMaterial({map:this.img(`tex/plate-${t.id}.webp`,1,false),color:0xe6d8c0}):this.lbM??=new T.MeshBasicMaterial({map:this.labels,color:0xe6d8c0})),X=new T.Vector3(0,1,0).cross(n),N=n.clone().multiplyScalar(.825).add(new T.Vector3(0,.565,0)).normalize();lb.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,N.clone().cross(X),N));lb.position.copy(V(a.lx,a.ly,a.lz)).addScaledVector(N,.0125);lb.userData.art=t.id;this.zone[a.room].add(lb)}
   this.extras();this.life=creatures(this,mobile);
   await Promise.all(this.jobs);
@@ -103,6 +104,11 @@ export class World{
  studio(){const st=new T.Scene();const bx=(w,h,x,y,z,c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);st.add(m)};
   st.add(new T.Mesh(new T.SphereGeometry(20),new T.MeshBasicMaterial({color:new T.Color('#a07850').multiplyScalar(.30),side:T.BackSide})));bx(7,9,0,9,-1,'#ffdca8',4.0);bx(4,6,-8,3,6,'#ffd09a',6.5);bx(3,7,8,2,3,'#fff0dc',4);bx(9,1.2,0,1,9,'#ffffff',2.6);bx(14,14,0,-6,0,'#8d4a35',.5);return st}
  /* 新展品沿用舊展品的屏風、金框與說明牌架：從同一展區的模型取出那幾塊，轉到新位置 */
+ /* 作品搬走後，把原本的屏風、金框與說明牌架從模型裡拿掉 */
+ clearStand(s){const n=V(s.nx,s.ny),x=new T.Vector3(0,1,0).cross(n),I=(px,py)=>new T.Matrix4().makeBasis(x,new T.Vector3(0,1,0),n).setPosition(V(px,py,0)).invert(),A=I(s.x,s.y),B=I(s.lx,s.ly),c=new T.Vector3,v=new T.Vector3;
+  for(const o of this.zone[s.room].children){if(!o.isMesh||!['silkblk','goldp','brass','timber'].includes(o.userData.m))continue;const g=o.geometry,p=g.attributes.position,ix=g.index.array,K=[];
+   for(let i=0;i<ix.length;i+=3){c.set(0,0,0);for(let k=0;k<3;k++)c.add(v.fromBufferAttribute(p,ix[i+k]));c.divideScalar(3);v.copy(c).applyMatrix4(A);if(Math.abs(v.x)<(o.userData.m=='timber'?1.6:1.42)&&Math.abs(v.z)<.9)continue;v.copy(c).applyMatrix4(B);if(Math.hypot(v.x,v.z)<.3)continue;K.push(ix[i],ix[i+1],ix[i+2])}
+   if(K.length<ix.length)g.setIndex(K)}}
  copyStand(a,s){const M=(q,l)=>{const n=V(q.nx,q.ny),x=new T.Vector3(0,1,0).cross(n);return new T.Matrix4().makeBasis(x,new T.Vector3(0,1,0),n).setPosition(l?V(q.lx,q.ly,0):V(q.x,q.y,0))};
   const S=M(s),P=M(s,1),iS=S.clone().invert(),iP=P.clone().invert(),tS=M(a).multiply(iS),tP=M(a,1).multiply(iP),v=new T.Vector3,c=new T.Vector3;
   for(const o of [...this.zone[s.room].children]){if(!o.isMesh||o.userData.art||!['silkblk','goldp','brass'].includes(o.userData.m))continue;const g=o.geometry,p=g.attributes.position,ix=g.index.array,A=[],B=[];
