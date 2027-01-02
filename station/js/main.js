@@ -3,7 +3,7 @@ const $=q=>document.querySelector(q),R=document.documentElement,mobile=matchMedi
 const {UI,LINES}=window;let lang;try{lang=localStorage.getItem('deep-lang')}catch{}if(!['zh','en'].includes(lang))lang=/^zh/i.test(navigator.language)?'zh':'en';
 const el=(t,o={},...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
 /* ---- 票 ---- */
-function write(){const u=UI[lang];R.lang=lang=='zh'?'zh-Hant':'en';document.title=u.title;$('h1').textContent=u.title;$('#home').textContent=u.home;$('#line').textContent=u.line;$('#lang').textContent=u.other;$('#lang').setAttribute('aria-label',u.otherAria);$('#snd').textContent=u[song.on?'mute':'snd'];$('nav').setAttribute('aria-label',u.nav);
+function write(){const u=UI[lang];R.lang=lang=='zh'?'zh-Hant':'en';document.title=u.title;$('h1').textContent=u.title;$('#home').textContent=u.home;$('#isles').textContent=u.isles;$('#line').textContent=u.line;$('#lang').textContent=u.other;$('#lang').setAttribute('aria-label',u.otherAria);$('#snd').textContent=u[song.on?'mute':'snd'];$('nav').setAttribute('aria-label',u.nav);
  const n=new Date,d=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('.');
  $('nav').replaceChildren(...LINES.map(l=>{const x=l[lang],a=el('a',{className:'t',href:l.url},el('span',{className:'p'},el('span',{className:'r'},el('span',{textContent:(l.dir<0?'◀ ':'')+x.to+(l.dir>0?' ▶':'')}),el('span',{textContent:u.one})),el('span',{className:'n',textContent:x.t,lang:/[\u4e00-\u9fff]/.test(x.t)?'zh-Hant':'en'}),el('span',{className:'d',textContent:x.d}),el('span',{className:'f'},el('span',{textContent:d}),el('b',{textContent:u.go}))));a.onclick=e=>board(e,a,l);return a}))}
 /* ---- 音樂 ---- */

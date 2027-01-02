@@ -4,7 +4,7 @@ export const GAP=34;
 const H=`float h1(float n){return fract(sin(n*91.345)*47453.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5453);}`;
 const FOG=`vec3 fog(vec3 c,vec3 w){float d=distance(w.xz,cameraPosition.xz),f=1.-exp(-pow(max(d-22.,0.)*.0125,1.35));vec3 k=mix(vec3(.010,.016,.050),vec3(.016,.017,.046),exp(-abs(w.y)*.11));return mix(c,k,f);}`;
 const K={si:0,gold:1,glow:2,win:3,pcb:4,wire:5,mem:6};
-export function makeCity(mobile){
+export function makeCity(mobile,WORKS){
  const scene=new T.Scene(),U={t:{value:0},lit:{value:0}},B=[],S=[];let seed=11;const r=()=>(seed=seed*16807%2147483647)/2147483647;
  // 方塊：中心 x,z、底 y、寬深高、材質、顏色、亮度
  const box=(x,y,z,w,h,d,k,c='#101a38',l=.5)=>B.push([x,y+h/2,z,w,h,d,K[k],new T.Color(c),l,r()]),ball=(x,y,z,s,c='#ffc46a',l=1)=>S.push([x,y,z,s,new T.Color(c),l]);
@@ -18,7 +18,13 @@ export function makeCity(mobile){
   'silicon-photonics'(X){plinth(X,13,11);for(let i=0;i<8;i++)for(let j=0;j<6;j++)ball(X-4.55+i*1.3,1.08,-3.25+j*1.3,.45);box(X,1.5,0,11,.6,8.6,'pcb','#123b38',1);box(X,2.5,0,9.2,1.1,6.6,'si','#33436c',.6);box(X+1,3.7,0,5.6,1.5,4.6,'win','#1a2c5e',.7);box(X-3.4,3.62,0,1.2,.5,1.2,'glow','#ff5a48',1.5);box(X-1.9,3.62,0,1.9,.14,.3,'glow','#ffc15e',1.5);box(X-4.35,3.62,0,.9,.14,.22,'glow','#63b8ff',1.6)},
   hbm(X){plinth(X,13,11);for(let i=0;i<8;i++)for(let j=0;j<6;j++)ball(X-3.5+i,.98,-2.5+j,.34);box(X,1.3,0,8.6,.7,6.6,'si','#33436c',.6);for(let k=0;k<8;k++){const y=2.3+k*1.06;box(X,y,0,7,.66,5.2,'mem',k%2?'#16386a':'#1b2f66',1);for(let i=0;i<7;i++)for(const q of[-1,1])ball(X-3+i,y-.19,q*2.3,.15,'#ffdba0',1.1)}
    const C=['#ff5f8f','#4aa8ff','#ffa040'];for(let i=0;i<3;i++)for(const q of[-1,1])box(X-2.1+i*2.1,2,q*2.72,.16,8.5,.16,'glow',C[i],1.05);box(X,10.78,0,7,.5,5.2,'si','#26345c',.5)}};
- const ids=Object.keys(BUILD),n=ids.length;ids.forEach((id,i)=>BUILD[id](i*GAP));
+ // 還沒有專屬造型的新作品：依 WORKS 的 kind 先給一座通用的樓。panel 面板扇出、bond 上下接合、optic 光學模組、tiles 多顆小晶片
+ const SPARE={
+  panel(X){plinth(X,14.5,12);for(let i=0;i<10;i++)for(let j=0;j<8;j++)ball(X-5.4+i*1.2,1.02,-4.2+j*1.2,.34);box(X,1.35,0,13,.5,10.4,'pcb','#123b38',1);for(let i=0;i<4;i++)for(let j=0;j<3;j++){const a=X-4.6+i*3.07,z=-3.2+j*3.2;box(a,1.95,z,2.3,.9+((i+j)%3)*.55,2.3,'win','#1c2c62',.9);box(a,1.87,z,2.8,.08,2.8,'gold','#ffb85c',.9)}},
+  bond(X){plinth(X,13,11);box(X,.9,0,9,2.3,7,'win','#18285a',.9);for(let i=0;i<13;i++)for(let j=0;j<10;j++)box(X-4.1+i*.68,3.25,-3.1+j*.68,.24,.55,.24,'glow',(i+j)%5?'#ffb25a':'#7fd4ff',.9);box(X,3.85,0,9,2.6,7,'win','#2a205e',.9)},
+  optic(X){plinth(X,13,11);box(X,1.1,0,11,.6,8.6,'pcb','#123b38',1);box(X+2.3,1.8,0,5,2.6,5.4,'win','#26205a',1);box(X-3,1.8,0,3.4,1.1,5.4,'si','#33436c',.6);for(let i=0;i<4;i++){const z=-2.1+i*1.4;box(X-4.9,2.95,z,4.4,.13,.13,'glow',i%2?'#63b8ff':'#ffc15e',1.5)}},
+  tiles(X){plinth(X,14.5,12);for(let i=0;i<9;i++)for(let j=0;j<7;j++)ball(X-4.8+i*1.2,1.02,-3.6+j*1.2,.4);box(X,1.4,0,12.4,.6,10,'pcb','#123b38',1);for(const[a,z,w,h,d,c]of[[-3,-2,5,3.4,4,'#1c2c62'],[2.6,-2.3,4.4,2.2,3.4,'#3a2460'],[-3.4,2.5,4.2,1.6,3.4,'#1d4f6a'],[1.9,2.2,5.4,4.6,4,'#26205a']])box(X+a,2.1,z,w,h,d,'win',c,.95);box(X-.2,2.3,-2,1.1,.12,.6,'glow','#7fe0ff',1.4);box(X-1,2.3,2.3,.9,.12,.6,'glow','#7fe0ff',1.4)}};
+ const ids=WORKS.map(w=>w.id),n=ids.length;WORKS.forEach((w,i)=>(BUILD[w.id]||SPARE[w.kind]||SPARE.tiles)(i*GAP));
  // 城市：後方越遠越高，前方低矮
  const W=(n-1)*GAP;for(let x=-70;x<W+70;x+=mobile?4.3:3.6)for(let j=0;j<(mobile?13:18);j++){const z=-13-j*(4.2+j*.18)-r()*1.6,near=Math.abs(((x+GAP/2)%GAP+GAP)%GAP-GAP/2);if(r()<.14)continue;const far=j/12,hh=(1.3+Math.pow(r(),2.4)*(7+far*17))*(near<9&&j<3?.35:1),w=2+r()*1.7,d=2.2+r()*1.9;box(x+r()*1.3,0,z,w,hh,d,'win',r()<.3?'#1f1a44':'#101c42',.25+r()*.65);if(r()<.3)box(x+r()*1.3,hh,z,w*.55,.5+r()*1.4,d*.55,'si','#26345c',.5);if(hh>13&&r()<.6)ball(x,hh+.9,z,.16,'#ff6a52',2)}
  for(let x=-60;x<W+60;x+=2.5){const near=Math.abs(((x+GAP/2)%GAP+GAP)%GAP-GAP/2);if(near<9||r()<.3)continue;box(x,0,-7+r()*9,1.2+r(),.6+Math.pow(r(),2)*5,1.2+r(),'win','#14204a',.5)}

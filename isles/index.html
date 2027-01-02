@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>光之群島</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="一座島，一種光。搭車、搭船，或飛過去。">
+<link rel="canonical" href="https://todo168.org/isles/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="枕著光飛翔"><meta property="og:title" content="光之群島"><meta property="og:description" content="一座島，一種光。搭車、搭船，或飛過去。"><meta property="og:url" content="https://todo168.org/isles/"><meta property="og:image" content="https://todo168.org/isles/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23392a55'/%3E%3Ccircle cx='16' cy='13' r='5' fill='%23ffb27a'/%3E%3Cpath d='M3 22c4-5 8-5 11 0 3-4 9-4 15 0v4H3z' fill='%231c4a5c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--lamp:#ffd29a;--ink:#171130;--serif:"Noto Serif TC","Songti TC",serif}
+:lang(en){--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
+body{color:#fff3e4;font:16px/1.6 "PingFang TC","Noto Sans TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+:lang(en) body{font:500 18px/1.4 "Cormorant Garamond",Georgia,serif}
+[hidden]{display:none!important}button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointer}:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+header{position:fixed;z-index:6;left:0;right:0;top:0;display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 14px 0;transition:opacity .6s}
+header a,header button{font-size:15px;min-width:46px;height:44px;padding:0 15px;border:1px solid #ffe6cc33;border-radius:24px;background:#1b1338a6;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}header a{margin-right:auto}
+#head{position:fixed;z-index:4;left:0;right:0;top:calc(58px + env(safe-area-inset-top));text-align:center;padding:0 24px;pointer-events:none;transition:opacity .6s}
+h1{font:700 clamp(34px,9.6vw,62px)/1.25 var(--serif);letter-spacing:.08em;text-shadow:0 2px 14px #17113099,0 0 40px #ff9a5a55}:lang(en) h1{letter-spacing:0}
+#head p{text-wrap:balance;text-shadow:0 1px 6px #171130,0 0 16px #171130}
+#tags{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;transition:opacity .5s}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:none;text-align:center;text-decoration:none;padding:6px 8px 15px;min-width:44px;min-height:44px;white-space:nowrap;text-shadow:0 1px 3px #120b2a,0 0 10px #120b2a,0 0 18px #120b2a}
+.tag::after{content:'';position:absolute;left:50%;bottom:2px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--lamp);box-shadow:0 0 12px 3px #ffb56a}
+.tag small{display:block;font-size:13px;line-height:1.3;color:#ffdcb8}.tag b{font:700 18px/1.3 var(--serif)}.tag.soon{opacity:.72}.tag.hub{font:700 16px/1.4 var(--serif);color:var(--lamp)}:lang(en) .tag b{font-size:20px}:lang(en) .tag small{font-size:15px}
+.near #tags,.near #head,.ride #tags,.ride #head,.ride header{opacity:0;pointer-events:none}.near .tag,.ride .tag{pointer-events:none}
+#card{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:60px 22px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#17113000,#171130d9 30%,#171130f2);transition:opacity .5s}#card.off{opacity:0;pointer-events:none}#card>*{max-width:540px;margin-inline:auto}
+#by{font-size:14px;color:var(--lamp)}:lang(en) #by{font-size:17px}h2{font:700 clamp(30px,8.6vw,46px)/1.3 var(--serif)}#txt{margin-top:6px;text-wrap:pretty}
+#row{display:flex;gap:10px;margin-top:16px}#row button{min-height:52px;border-radius:28px;padding:0 22px;white-space:nowrap}#go{flex:1;border:0;background:var(--lamp);color:#2b1508;font-weight:700;font-size:17px}:lang(en) #go{font-size:20px}#go:disabled{background:none;border:1px dashed #ffd29a88;color:var(--lamp);cursor:default}#map{border:1px solid #ffe6cc44;background:#2a1f4a}
+#dusk{position:fixed;inset:0;z-index:8;background:radial-gradient(circle at 50% 50%,#fff1d8,#ffcf96 55%,#e99a62);opacity:0;pointer-events:none;transition:opacity 1s ease-in}.gone #dusk{opacity:1}
+#read{position:fixed;inset:0;z-index:20;background:var(--ink);display:flex;flex-direction:column}#bar{display:flex;align-items:center;gap:10px;height:calc(50px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0 0;background:#2a1f4a;flex:none}#bar button{align-self:stretch;border:0;padding:0 16px;background:var(--lamp);color:#2b1508;font-weight:700;border-radius:0 0 12px 0}#bar b{flex:1;font-family:var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar a{font-size:15px;padding:10px 0}#read iframe{flex:1;border:0;width:100%;background:#000}
+#veil{position:fixed;inset:0;z-index:9;background:var(--ink);transition:opacity 1.6s;pointer-events:none}
+.flat #c{display:none}.flat body{overflow:auto;touch-action:auto}.flat #tags{position:static;padding:210px 20px 220px;display:grid;gap:10px}.flat .tag{position:static;transform:none!important;border:1px solid #ffe6cc44;border-radius:14px}
+@media(min-width:900px){#card{right:auto;top:0;width:min(42vw,540px);display:flex;flex-direction:column;justify-content:center;padding:80px 20px 40px 5vw;background:linear-gradient(90deg,#171130d9,#17113099 60%,#17113000)}#card>*{margin-inline:0;width:100%}#txt{font-size:18px}:lang(en) #txt{font-size:22px}.tag b{font-size:21px}#head{top:22px}}
+@media(max-height:480px){#head{top:8px}h1{font-size:30px}#head p{display:none}#card{padding-top:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header><a id="home" href="/"></a><button id="lang"></button><button id="snd" aria-pressed="false"></button></header>
+<main><div id="head"><h1></h1><p></p></div><nav id="tags"></nav>
+<section id="card" class="off" aria-live="polite" inert><p id="by"></p><h2 id="name"></h2><p id="txt"></p><div id="row"><button id="map"></button><button id="go"></button></div></section></main>
+<div id="read" hidden><div id="bar"><button></button><b></b><a target="_blank" rel="noopener"></a></div></div>
+<div id="dusk"></div><div id="veil"></div>
+<script type="importmap">{"imports":{"three":"../light/lib/three.module.min.js"}}</script>
+<script type="module" src="js/main.js?v=1"></script>
+</body></html>

@@ -20,7 +20,7 @@ body{color:#fff4df;font:16px/1.6 "PingFang TC","Noto Sans TC",system-ui,sans-ser
 #flash{position:fixed;inset:0;z-index:8;background:radial-gradient(circle at 50% 55%,#fff6e0,#ffd792 60%,#e9a65c);opacity:0;pointer-events:none;transition:opacity .9s ease-in}.go #flash{opacity:1}
 #veil{position:fixed;inset:0;z-index:9;background:#141a34;transition:opacity 1.4s;pointer-events:none}
 header{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
-header a,header button{font:inherit;font-size:15px;color:#fff4df;min-width:46px;height:44px;padding:0 14px;border:1px solid #fff4df33;border-radius:24px;background:#1a0f0899;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}header a{margin-right:auto}
+header a,header button{font:inherit;font-size:15px;color:#fff4df;min-width:46px;height:44px;padding:0 14px;border:1px solid #fff4df33;border-radius:24px;background:#1a0f0899;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}header #home{margin-right:auto}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #line{color:#ffe9c4;position:fixed;z-index:4;left:0;right:0;text-align:center;font:700 19px/1.6 var(--serif);letter-spacing:.06em;text-shadow:0 1px 3px #120a06,0 0 18px #120a06;padding:0 24px;pointer-events:none;transition:opacity .5s;text-wrap:balance}:lang(en) #line{letter-spacing:0;font-size:22px}
 nav{position:fixed;z-index:6;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;padding:0 14px;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .5s}
@@ -43,7 +43,7 @@ nav{position:fixed;z-index:6;left:0;right:0;bottom:calc(14px + env(safe-area-ins
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div id="v"><canvas id="sky" aria-hidden="true"></canvas><img class="l" id="back" alt=""><img class="l" id="train" alt=""><img class="l" id="front" alt=""><img class="l" id="lit" alt=""></div>
-<header><a id="home" href="/"></a><button id="lang"></button><button id="snd" aria-pressed="false"></button></header>
+<header><a id="home" href="/"></a><a id="isles" href="/isles/"></a><button id="lang"></button><button id="snd" aria-pressed="false"></button></header>
 <h1></h1><p id="line"></p><nav></nav><div id="say" role="status"></div><div id="flash"></div><div id="veil"></div>
-<script src="js/text.js"></script><script src="js/sky.js"></script><script src="js/main.js"></script>
+<script src="js/text.js?v=isles1"></script><script src="js/sky.js"></script><script src="js/main.js?v=isles1"></script>
 </body></html>

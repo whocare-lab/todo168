@@ -1,6 +1,6 @@
 import * as T from 'three';
-import{UI,WORKS}from './text.js';
-import{makeCity,GAP}from './city.js?v=1';
+import{UI,WORKS}from './text.js?v=2';
+import{makeCity,GAP}from './city.js?v=2';
 const $=q=>document.querySelector(q),R=document.documentElement,mobile=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let lang;try{lang=localStorage.getItem('deep-lang')}catch{}if(!['zh','en'].includes(lang))lang=/^zh/i.test(navigator.language)?'zh':'en';
 let at=-1,inside=!/claude/.test(location.hostname);
@@ -25,7 +25,7 @@ write();
 let r,C,cam,K=Math.min(devicePixelRatio||1,mobile?1.75:1.5),W,H,cx=0,cy=0,cz=0,drag=0,px=null,sx,t=0,last=0,slow=0,run=false,wake=()=>{},hang=()=>{},scr;
 function list(){$('#c').hidden=true;$('#intro').hidden=true;$('#card').hidden=true;const l=$('#list');l.hidden=false;for(const w of WORKS)if(w.url){const a=document.createElement('a');a.href=w.url;a.innerHTML=`<img src="../light/art/${w.id}.webp" alt=""><b></b><p></p>`;a.querySelector('b').textContent=w[lang].t;a.querySelector('p').textContent=w[lang].d;l.append(a)}$('#veil').style.opacity=0}
 try{r=new T.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance'})}catch{list()}
-if(r){C=makeCity(mobile);
+if(r){C=makeCity(mobile,WORKS);
  /* 光暈：把亮的地方縮小、暈開，再疊回去 */
  const HF={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false},rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:mobile?2:4}),mp=Array.from({length:5},()=>new T.WebGLRenderTarget(4,4,HF)),qs=new T.Scene,qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qv='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',qm=(u,f,o)=>new T.ShaderMaterial({uniforms:u,vertexShader:qv,fragmentShader:f,depthTest:false,depthWrite:false,...o}),
   dn=qm({m:{value:null},p:{value:new T.Vector2},k:{value:0}},'uniform sampler2D m;uniform vec2 p;uniform float k;varying vec2 v;void main(){vec3 c=texture2D(m,v).rgb*4.;c+=texture2D(m,v+p).rgb+texture2D(m,v-p).rgb+texture2D(m,v+vec2(p.x,-p.y)).rgb+texture2D(m,v-vec2(p.x,-p.y)).rgb;c/=8.;if(k>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(.45,1.5,l);c=min(c,vec3(6.));}gl_FragColor=vec4(c,1.);}'),
@@ -41,7 +41,7 @@ if(r){C=makeCity(mobile);
  }`});
  const pl=new T.Mesh(new T.PlaneGeometry(9,6),vm),bd=new T.Mesh(new T.PlaneGeometry(9.3,6.3),new T.MeshBasicMaterial({color:'#e9a95a',transparent:true,opacity:0}));bd.position.z=-.04;fr.add(bd,pl);fr.renderOrder=3;C.scene.add(fr);scr={i:-1,o:0};
  const tl=new T.TextureLoader;let tex;
- const Y=[9.6,15.2,11.2,9.9,15.4];
+ const YY={asic:9.6,packaging:15.2,'ai-asic':11.2,'silicon-photonics':9.9,hbm:15.4},Y=WORKS.map(w=>YY[w.id]||w.y||10.6);
  hang=i=>{scr.next=i};
  const swap=i=>{scr.i=i;const w=WORKS[i];vid.pause();if(!w.url){fr.visible=false;return}fr.visible=true;fr.position.set(i*GAP,Y[i],-2.6);tex?.dispose();tex=tl.load(`../light/art/${w.id}.webp`);tex.colorSpace=T.SRGBColorSpace;vm.uniforms.m.value=tex;if(calm)return;vid.src=`../light/vid/${w.id}.mp4`;vid.play().catch(()=>{});const ok=()=>{if(scr.i!=i)return;const q=new T.VideoTexture(vid);q.colorSpace=T.SRGBColorSpace;tex?.dispose();tex=q;vm.uniforms.m.value=q};'requestVideoFrameCallback'in vid?vid.requestVideoFrameCallback(ok):vid.addEventListener('timeupdate',ok,{once:true})};
  const A=new T.Vector3,Bv=new T.Vector3,look=new T.Vector3,pos=new T.Vector3;let mx=0,my=0,first=true,fx=0;
@@ -49,7 +49,7 @@ if(r){C=makeCity(mobile);
  const step=dt=>{t+=calm?0:dt;C.U.t.value=t+40;C.U.lit.value=Math.min(1,C.U.lit.value+dt/(calm?.01:3.4));
   const wide=W/H>1.1,tall=W/H<.75,i=Math.max(at,0);
   if(at<0){A.set(GAP*1.5+Math.sin(t*.07)*9,wide?21:27,wide?52:60);Bv.set(GAP*1.55,wide?10:5,-10)}
-  else{const yy=Y[i]||9,d=wide?27:tall?31:29,hi=i==1||i==4?4:0;A.set(i*GAP+Math.sin(t*.16)*2.6+(wide?-1:0),8.6+hi*.7+Math.sin(t*.11)*.5,d+hi*(wide?1.1:1.5));Bv.set(i*GAP+(wide?-7.2:0),wide?6.3+hi*.55:tall?1.6+hi*.3:3,0)}
+  else{const yy=Y[i]||9,d=wide?27:tall?31:29,hi=Y[i]>14?4:0;A.set(i*GAP+Math.sin(t*.16)*2.6+(wide?-1:0),8.6+hi*.7+Math.sin(t*.11)*.5,d+hi*(wide?1.1:1.5));Bv.set(i*GAP+(wide?-7.2:0),wide?6.3+hi*.55:tall?1.6+hi*.3:3,0)}
   const k=first||calm?1:1-Math.exp(-dt*(at<0?.8:1.9));pos.lerp(A,k);look.lerp(Bv,k);first=false;if(px==null)drag*=Math.exp(-dt*6);
   const far=at<0?0:Math.min(1,Math.abs(pos.x-A.x)/GAP);cam.position.set(pos.x-drag+mx*1.6,pos.y+far*(1-far)*9-my*.8,pos.z+far*(1-far)*16);cam.lookAt(look.x-drag*.9,look.y+far*2,look.z);cam.updateProjectionMatrix();
   // 換幕
